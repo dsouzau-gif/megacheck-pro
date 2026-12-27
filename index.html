@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081510">
+<link rel="manifest" href="./mega.webmanifest">
+<link rel="icon" href="./mc-192.png">
 <title>Mega Check Pro</title>
 <style>
 *{box-sizing:border-box}
@@ -41,6 +44,36 @@ select,input{background:#0b1c13;color:white}
 <body>
 <main>
 <h1>MEGA CHECK PRO</h1>
+<div style="text-align:center">
+<button id="installMega" class="active" hidden>Instalar aplicativo</button>
+<p class="subtitle" role="status" id="offMega">Preparando acesso offline…</p>
+<p id="helpMega" class="subtitle" hidden>Se disponível, escolha Instalar aplicativo no menu do navegador ou Adicionar à tela inicial no Chrome.</p>
+</div>
+<script>
+(()=>{
+const btn=document.getElementById('installMega'),status=document.getElementById('offMega'),help=document.getElementById('helpMega');
+let promptEvent;
+function installed(){btn.hidden=true;help.hidden=true}
+window.addEventListener('appinstalled',installed);
+if(!matchMedia('(display-mode: standalone)').matches){
+ btn.hidden=false;
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;help.hidden=true});
+ btn.onclick=async()=>{
+ if(!promptEvent){help.hidden=!help.hidden;return}
+ const ev=promptEvent;promptEvent=null;
+ try{await ev.prompt();if((await ev.userChoice).outcome==='accepted')installed()}catch{help.hidden=false}
+ };
+}
+if('serviceWorker' in navigator && location.protocol==='https:'){
+ navigator.serviceWorker.register('./mega-sw.js',{scope:'./'}).then(reg=>{
+ const worker=reg.installing;
+ if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='redundant'&&!reg.active)status.textContent='Falha no acesso offline. Confira os arquivos publicados.'});
+ return navigator.serviceWorker.ready;
+ }).then(reg=>{status.textContent=reg.scope===new URL('./',location.href).href?'Pronto para uso offline':'Abra novamente o aplicativo para ativar o acesso offline.'}).catch(()=>status.textContent='Acesso offline indisponível. Confira os arquivos no GitHub.');
+}else status.textContent='Abra o site publicado pelo GitHub para ativar o acesso offline.';
+})();
+</script>
+
 <p class="subtitle">Gerenciador de jogos e bolões</p>
 
 <section>
