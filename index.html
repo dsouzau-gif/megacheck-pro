@@ -2,156 +2,307 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Meu Bolão Mega-Sena</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mega Check Pro</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:15px;
- background:#080e1c;color:white;
- font-family:Arial,sans-serif
-}
-.container{max-width:850px;margin:auto}
-h1{text-align:center;color:#39e58c}
-h2{color:#39e58c}
-.panel{
- background:#152238;padding:18px;
- border-radius:14px;margin:15px 0
-}
-.info{
- display:flex;justify-content:space-around;
- flex-wrap:wrap;gap:10px;text-align:center
-}
-.info div{background:#223653;padding:12px;border-radius:10px}
-.info strong{display:block;color:#39e58c;font-size:22px}
-button{
- border:0;border-radius:8px;padding:11px;
- background:#29415e;color:white;
- font-weight:bold;cursor:pointer;margin:3px
-}
-button.active,.save{background:#39e58c;color:#071b10}
-.numbers{
- display:grid;grid-template-columns:repeat(10,1fr);
- gap:7px;margin:18px 0
-}
-.num{
- aspect-ratio:1;border-radius:50%;
- padding:0;font-size:14px;
- background:#29415e
-}
-.num.selected{background:#39e58c;color:#061a10}
-select{padding:10px;border-radius:8px}
-.game{
- background:#223653;padding:12px;
- margin:8px 0;border-radius:9px
-}
-.balls{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
-.ball{
- background:#39e58c;color:#061a10;
- width:32px;height:32px;border-radius:50%;
- display:flex;align-items:center;justify-content:center;
- font-weight:bold
-}
-@media(max-width:480px){
- .numbers{gap:4px}
- .num{font-size:12px}
-}
-@media print{
- body{background:white;color:black}
- .panel button,.numbers,.controls{display:none}
- .panel{background:white;color:black}
- .game{background:#eee;break-inside:avoid}
- .ball{border:1px solid #333}
+body{background:#081510;color:white;font-family:Arial;margin:0;padding:15px}
+main{max-width:850px;margin:auto}
+h1{color:#43ed91;text-align:center}
+.subtitle{text-align:center;color:#a9cbb8}
+section{background:#14281e;padding:16px;border-radius:12px;margin:15px 0}
+button,select,input{padding:12px;border-radius:8px;border:1px solid #397451;font-size:15px}
+button{background:#245b3d;color:white;cursor:pointer;margin:3px}
+button.active,button.selected{background:#42ed91;color:#092416;font-weight:bold}
+select,input{background:#0b1c13;color:white}
+#numbers{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:15px 0}
+.num{padding:12px 0;margin:0;width:100%}
+.game{padding:12px;border-bottom:1px solid #396047}
+.hit{color:#43ed91;font-weight:bold}
+.danger{background:#a32e39}
+@media(max-width:550px){
+#numbers{grid-template-columns:repeat(6,1fr)}
 }
 </style>
 </head>
 <body>
-<div class="container">
+<main>
+<h1>MEGA CHECK PRO</h1>
+<p class="subtitle">Gerenciador de jogos e bolões</p>
 
-<h1>🎯 MEU BOLÃO MEGA-SENA</h1>
-
-<div class="panel info">
- <div><strong id="total">0/65</strong>Jogos salvos</div>
- <div><strong>30</strong>Participantes</div>
- <div><strong id="dezenas">0</strong>Dezenas salvas</div>
-</div>
-
-<div class="panel">
-<h2>1. Escolha o tipo de jogo</h2>
-
-<div class="controls">
-<button class="active" onclick="changeType(6,this)">6 dezenas</button>
+<section>
+<h2>Montar jogos</h2>
+<div id="types">
+<button onclick="changeType(6,this)" class="active">6 dezenas</button>
 <button onclick="changeType(7,this)">7 dezenas</button>
 <button onclick="changeType(8,this)">8 dezenas</button>
 </div>
 
-<p>Selecione o número do jogo:</p>
+<p>Escolha o jogo:</p>
 <select id="gameNumber" onchange="loadGame()"></select>
 
-<p id="counter">0 dezenas selecionadas</p>
+<div id="numbers"></div>
+<p id="counter"></p>
 
-<div class="numbers" id="numbers"></div>
+<button onclick="saveGame()">Salvar jogo</button>
+<button onclick="randomGame()">Gerar dezenas</button>
+<button onclick="clearSelection()">Limpar seleção</button>
+<button onclick="generateAll()">Preencher jogos vazios</button>
+</section>
 
-<button onclick="clearGame()">Limpar</button>
-<button onclick="randomGame()">Aleatório</button>
-<button class="save" onclick="saveGame()">SALVAR JOGO</button>
-<p id="message"></p>
-</div>
+<section>
+<h2>Resumo do bolão</h2>
+<div id="summary"></div>
+<label>Quantidade de cotas:</label>
+<input id="quotas" type="number" min="1" value="30" onchange="render()" style="width:90px">
+<p>Preço da aposta simples:</p>
+<input id="price" type="number" min="0" step="0.01" value="6" onchange="render()">
+<p id="cost"></p>
+</section>
 
-<div class="panel">
-<h2>2. Seus jogos</h2>
-<button onclick="exportGames()">BAIXAR JOGOS TXT</button>
-<button onclick="window.print()">IMPRIMIR / PDF</button>
-<button onclick="deleteAll()">APAGAR TUDO</button>
-<div id="gameList"></div>
-</div>
+<section>
+<h2>Conferir resultado</h2>
+<p>Digite as seis dezenas sorteadas, separadas por espaços.</p>
+<input id="result" placeholder="01 12 23 34 45 56" style="width:100%">
+<button onclick="checkResult()">Conferir jogos</button>
+<div id="check"></div>
+</section>
 
-</div>
+<section>
+<h2>Jogos salvos</h2>
+<button onclick="exportGames()">Exportar jogos</button>
+<button class="danger" onclick="deleteAll()">Apagar todos</button>
+<div id="saved"></div>
+</section>
+</main>
 
 <script>
 const limits={6:40,7:20,8:5};
 let type=6;
 let selected=[];
+let games={6:[],7:[],8:[]};
 
-let games={
- 6:Array(40).fill(null),
- 7:Array(20).fill(null),
- 8:Array(5).fill(null)
-};
+try{
+const stored=JSON.parse(localStorage.getItem('megacheckpro-v2'));
+if(stored && stored[6] && stored[7] && stored[8]){
+games=stored;
+}
+}catch(e){}
 
-function pad(n){return String(n).padStart(2,'0')}
+function pad(n){
+return String(n).padStart(2,'0');
+}
+
+function persist(){
+try{
+localStorage.setItem('megacheckpro-v2',JSON.stringify(games));
+}catch(e){
+alert('Nao foi possivel salvar no navegador.');
+}
+}
 
 function changeType(t,btn){
- type=t;
- selected=[];
- document.querySelectorAll('.controls button')
- .forEach(b=>b.classList.remove('active'));
- btn.classList.add('active');
- fillSelect();
- loadGame();
+type=t;
+document.querySelectorAll('#types button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+fillSelect();
+loadGame();
 }
 
 function fillSelect(){
- let s=document.getElementById('gameNumber');
- s.innerHTML='';
- for(let i=1;i<=limits[type];i++){
-  let o=document.createElement('option');
-  o.value=i;
-  o.textContent='Jogo '+i+
-  (games[type][i-1]?' ✓':'');
-  s.appendChild(o);
- }
+const s=document.getElementById('gameNumber');
+const old=s.value;
+s.innerHTML='';
+for(let i=1;i<=limits[type];i++){
+const o=document.createElement('option');
+o.value=i;
+o.textContent='Jogo '+i+(games[type][i-1]?' - Salvo':'');
+s.appendChild(o);
+}
+if(Number(old)<=limits[type] && Number(old)>0){
+s.value=old;
+}
 }
 
 function drawNumbers(){
- let box=document.getElementById('numbers');
- box.innerHTML='';
- for(let n=1;n<=60;n++){
-  let b=document.createElement('button');
-  b.className='num'+
-  (selected.includes(n)?' selected':'');
-  b.textContent=pad(n);
-  b.onclick=()=>toggleNumber(n);
-  box.appendChild(b);
- }
- u…
+const box=document.getElementById('numbers');
+box.innerHTML='';
+for(let n=1;n<=60;n++){
+const b=document.createElement('button');
+b.className='num'+(selected.includes(n)?' selected':'');
+b.textContent=pad(n);
+b.onclick=()=>toggleNumber(n);
+box.appendChild(b);
+}
+document.getElementById('counter').textContent=
+'Selecionadas: '+selected.length+' de '+type;
+}
+
+function toggleNumber(n){
+if(selected.includes(n)){
+selected=selected.filter(x=>x!==n);
+}else{
+if(selected.length>=type){
+alert('Limite de dezenas atingido.');
+return;
+}
+selected.push(n);
+}
+drawNumbers();
+}
+
+function loadGame(){
+const i=Number(document.getElementById('gameNumber').value)-1;
+selected=[...(games[type][i]||[])];
+drawNumbers();
+}
+
+function clearSelection(){
+selected=[];
+drawNumbers();
+}
+
+function key(a){
+return [...a].sort((a,b)=>a-b).join(',');
+}
+
+function duplicate(t,a,ignore=-1){
+return games[t].some((g,i)=>g && i!==ignore && key(g)===key(a));
+}
+
+function saveGame(){
+if(selected.length!==type){
+alert('Selecione exatamente '+type+' dezenas.');
+return;
+}
+const i=Number(document.getElementById('gameNumber').value)-1;
+if(duplicate(type,selected,i)){
+alert('Este jogo ja existe.');
+return;
+}
+games[type][i]=[...selected].sort((a,b)=>a-b);
+persist();
+fillSelect();
+render();
+alert('Jogo salvo!');
+}
+
+function generate(t,ignore=-1){
+let a;
+do{
+a=[];
+while(a.length<t){
+const n=Math.floor(Math.random()*60)+1;
+if(!a.includes(n))a.push(n);
+}
+a.sort((a,b)=>a-b);
+}while(duplicate(t,a,ignore));
+return a;
+}
+
+function randomGame(){
+const i=Number(document.getElementById('gameNumber').value)-1;
+selected=generate(type,i);
+drawNumbers();
+}
+
+function generateAll(){
+if(!confirm('Preencher os jogos vazios deste grupo?'))return;
+for(let i=0;i<limits[type];i++){
+if(!games[type][i]){
+games[type][i]=generate(type);
+}
+}
+persist();
+fillSelect();
+loadGame();
+render();
+}
+
+function money(n){
+return n.toLocaleString('pt-BR',{
+style:'currency',currency:'BRL'
+});
+}
+
+function render(){
+let total=0;
+let summary='';
+let saved='';
+const factors={6:1,7:7,8:28};
+const price=Number(document.getElementById('price').value)||0;
+const quotas=Math.max(1,Number(document.getElementById('quotas').value)||30);
+
+for(const t of [6,7,8]){
+const count=games[t].filter(Boolean).length;
+summary+='<p>'+t+' dezenas: '+count+' de '+limits[t]+' jogos</p>';
+total+=count*factors[t]*price;
+
+saved+='<h3>'+t+' dezenas</h3>';
+games[t].forEach((g,i)=>{
+if(!g)return;
+saved+='<div class="game">Jogo '+(i+1)+': '+g.map(pad).join(' - ')+'</div>';
+});
+}
+document.getElementById('summary').innerHTML=summary;
+document.getElementById('saved').innerHTML=saved;
+document.getElementById('cost').innerHTML=
+'Total dos jogos salvos: <b>'+money(total)+'</b><br>Valor por cota: <b>'+money(total/quotas)+'</b>';
+document.getElementById('check').innerHTML='';
+}
+
+function checkResult(){
+const raw=document.getElementById('result').value.trim();
+const r=raw.split(/[\s,;]+/).map(Number);
+if(r.length!==6 || new Set(r).size!==6 ||
+r.some(n=>!Number.isInteger(n)||n<1||n>60)){
+alert('Digite seis dezenas diferentes de 01 a 60.');
+return;
+}
+
+let out='';
+for(const t of [6,7,8]){
+games[t].forEach((g,i)=>{
+if(!g)return;
+const hits=g.filter(n=>r.includes(n));
+const h=hits.length;
+const prize=h===6?'SENA':h===5?'QUINA':h===4?'QUADRA':'';
+out+='<div class="game">'+t+' dezenas - Jogo '+(i+1)+'<br>'+
+g.map(n=>r.includes(n)?'<span class="hit">'+pad(n)+'</span>':pad(n)).join(' - ')+
+'<br>'+h+' acertos '+prize+'</div>';
+});
+}
+document.getElementById('check').innerHTML=out||'Nenhum jogo salvo.';
+}
+
+function exportGames(){
+let txt='MEGA CHECK PRO\n';
+for(const t of [6,7,8]){
+txt+='\n'+t+' DEZENAS\n';
+games[t].forEach((g,i)=>{
+if(g)txt+='Jogo '+(i+1)+': '+g.map(pad).join(' - ')+'\n';
+});
+}
+const url=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
+const a=document.createElement('a');
+a.href=url;
+a.download='mega-check-pro-jogos.txt';
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function deleteAll(){
+if(!confirm('Deseja apagar todos os jogos salvos?'))return;
+games={6:[],7:[],8:[]};
+persist();
+fillSelect();
+loadGame();
+render();
+}
+
+fillSelect();
+loadGame();
+render();
+</script>
+</body>
+</html>
