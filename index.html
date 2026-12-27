@@ -16,7 +16,7 @@ button{background:#245b3d;color:white;cursor:pointer;margin:3px}
 button.active,button.selected{background:#42ed91;color:#092416;font-weight:bold}
 button:disabled{opacity:.5;cursor:not-allowed}
 select,input{background:#0b1c13;color:white}
-#numbers,#baseNumbers{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:15px 0}
+#numbers,#baseNumbers,#fg{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:15px 0}
 .num{padding:12px 0;margin:0;width:100%}
 .game{padding:12px;border-bottom:1px solid #396047}
 .hit{color:#43ed91;font-weight:bold}
@@ -29,7 +29,7 @@ select,input{background:#0b1c13;color:white}
 #baseStatus{color:#b9e8ca;line-height:1.5}
 #baseMessage{line-height:1.5}
 @media(max-width:550px){
-#numbers,#baseNumbers{grid-template-columns:repeat(6,1fr)}
+#numbers,#baseNumbers,#fg{grid-template-columns:repeat(6,1fr)}
 }
 #baseNumbers.fixed .selected,.gold{background:#ffd43b;color:#14281e;font-weight:bold;border-radius:6px}
 .gold{padding:3px}
@@ -43,7 +43,29 @@ select,input{background:#0b1c13;color:white}
 <p class="subtitle">Gerenciador de jogos e bolões</p>
 
 <section class="base-panel">
-<h2>Bolas fixas e dezenas-base • v3.1</h2>
+<h2 style="color:#ffd43b">Fechamento 40 × 6 • v3.4</h2>
+<label>Dezenas por jogo <select id="ft" onchange="if(this.value!=='6' && byId('fm').value==='forty')byId('fm').value='all';refreshF()"><option>6</option><option>7</option><option>8</option></select></label>
+<p>Marque as dezenas que podem entrar nos jogos. Nenhuma é fixa. Para 40 jogos diferentes, escolha de 9 a 60 dezenas.</p>
+<div id="fg"></div>
+<button onclick="restF()">Selecionar todas</button>
+<button onclick="F.clear();V.clear();refreshF()">Limpar marcações</button>
+<p id="fsel"></p>
+<label>Esquema <select id="fm" onchange="refreshF()"><option value="forty">40 jogos de 6 com as escolhidas</option><option value="all">Completo</option><option value="part">Parcial</option></select></label>
+<label id="fqWrap" hidden>Jogos <input id="fq" type="number" min="1" value="5" style="width:95px" oninput="refreshF()"></label>
+<p id="fstat" aria-live="polite"></p>
+<button id="goF" class="active" onclick="showF(0)">Gerar fechamento</button>
+<p id="fmsg" role="status"></p>
+<div id="fout" hidden>
+<div id="flist"></div>
+<button id="fp" onclick="showF(pageF-1)">Anterior</button>
+<button id="fn" onclick="showF(pageF+1)">Próxima</button>
+<button onclick="saveF()">Salvar página</button>
+<button onclick="exportF()">Exportar página TXT</button>
+</div>
+<p class="subtitle">O completo contém todas as combinações possíveis com essas fixas. O parcial seleciona uma parte delas. Nenhum garante prêmio.</p>
+</section>
+<section class="base-panel">
+<h2>Bolas fixas e dezenas-base</h2>
 <label>Modo de geração
 <select id="mode" onchange="switchMode()" style="width:100%;margin:8px 0">
 <option value="fixed">Bolas fixas + aleatórias</option>
@@ -492,6 +514,100 @@ loadGame();
 render();
 document.getElementById('baseMessage').textContent='';
 }
+
+const F=new Set(),V=new Set(),seq=Array.from({length:60},(_,i)=>i+1);
+let pageF=0,rowsF=[];
+function markF(n){if(V.has(n))V.delete(n);else V.add(n);refreshF()}
+function restF(){seq.forEach(n=>V.add(n));refreshF()}
+function dataF(){
+if(byId('fm').value==='forty'){
+byId('ft').value='6';
+const k=6,pool=seq.filter(n=>V.has(n));
+const error=pool.length<9?'Para gerar 40 jogos, marque mais '+(9-pool.length)+' dezena(s). Com 6 a 8 dezenas, escolha Completo para ver todas as combinações.':'';
+return {forty:true,t:6,k,pool,total:choose(pool.length,k),count:40,price:Math.max(0,+byId('price').value||0),error};
+}
+const t=+byId('ft').value,k=t-F.size,pool=seq.filter(n=>V.has(n)),total=choose(pool.length,k);
+const part=byId('fm').value==='part',count=part?+byId('fq').value:total;
+const price=Math.max(0,+byId('price').value||0)*({6:1,7:7,8:28})[t];
+const error=k<0?'Retire fixas até caberem no jogo.':k>pool.length?'Marque mais '+(k-pool.length)+' dezenas.':!Number.isInteger(count)||count<1||count>total?'Escolha de 1 a '+total+' jogos.':'';
+return {t,k,pool,total,part,count,price,error};
+}
+function refreshF(){
+const d=dataF();
+rowsF=[];byId('fout').hidden=true;byId('fmsg').textContent='';
+byId('goF').textContent=d.forty?'Gerar 40 jogos de 6':'Gerar fechamento';
+byId('fqWrap').hidden=!d.part;
+byId('fq').max=d.total;
+seq.forEach(n=>{
+const b=byId('ball'+n);
+b.className='num '+(F.has(n)?'gold':V.has(n)?'selected':'');
+b.setAttribute('aria-label',pad(n)+(F.has(n)?' fixa':V.has(n)?' variável':' livre'));
+});
+byId('fsel').textContent='Selecionadas: '+V.size+' de 60 — '+d.pool.map(pad).join(' · ');
+byId('fstat').textContent='Completo: '+d.total.toLocaleString('pt-BR')+' jogo(s). '+(d.error||'Seleção: '+d.count.toLocaleString('pt-BR')+' jogo(s) • '+money(d.price*d.count)+(d.k===0?' • Todas as posições estão fixas.':''));
+}
+function rowF(d,r){
+let a=[...F],left=d.k;
+for(let j=0;left>0&&j<d.pool.length;j++){
+const size=choose(d.pool.length-j-1,left-1);
+if(r<size){a.push(d.pool[j]);left--}else r-=size;
+}
+return a.sort((x,y)=>x-y);
+}
+function balanced40(d){
+const list=buildBaseGames(d.pool,d.k,40,new Set(),[...F]);
+const keys=new Set(list.map(key));
+const freq=new Map(d.pool.map(n=>[n,list.filter(g=>g.includes(n)).length]));
+for(;;){
+const order=[...d.pool].sort((a,b)=>freq.get(a)-freq.get(b));
+const lo=order[0],hi=order[order.length-1];
+if(freq.get(hi)-freq.get(lo)<=1)return list;
+for(const g of list){
+if(!g.includes(hi)||g.includes(lo))continue;
+const candidate=g.map(n=>n===hi?lo:n).sort((a,b)=>a-b);
+if(keys.has(key(candidate)))continue;
+keys.delete(key(g));keys.add(key(candidate));
+g.splice(0,6,...candidate);
+freq.set(hi,freq.get(hi)-1);freq.set(lo,freq.get(lo)+1);
+break;
+}
+}
+}
+function showF(p){
+const d=dataF();
+if(d.error){byId('fmsg').textContent=d.error;return}
+const start=p*limits[d.t];
+if(start<0||start>=d.count)return;
+pageF=p;rowsF=[];
+const end=Math.min(start+limits[d.t],d.count);
+if(d.forty)rowsF=balanced40(d);else for(let j=start;j<end;j++){
+const rank=d.part?Number(BigInt(j)*BigInt(d.total)/BigInt(d.count)):j;
+rowsF.push(rowF(d,rank));
+}
+byId('flist').innerHTML=rowsF.map((g,j)=>'<div class="game">'+(start+j+1)+'. '+g.map(n=>F.has(n)?'<b class="gold">'+pad(n)+'</b>':pad(n)).join(' · ')+'</div>').join('');
+byId('fp').disabled=p===0;byId('fn').disabled=end===d.count;
+byId('fout').hidden=false;
+byId('fmsg').textContent=d.forty?'40 jogos diferentes. Distribuição equilibrada das escolhidas, sem garantia de prêmio. Exporte esta página para guardar os 40.':'Jogos '+(start+1)+' a '+end+' de '+d.count+'. Salvar e exportar abrangem só esta página.';
+}
+function saveF(){
+const t=dataF().t,slots=seq.slice(0,limits[t]).map(n=>n-1).filter(j=>!games[t][j]);
+const fresh=rowsF.filter(g=>!duplicate(t,g));
+if(!fresh.length){byId('fmsg').textContent='Esta página já está salva.';return}
+if(fresh.length>slots.length){byId('fmsg').textContent='Faltam vagas. Há '+slots.length+' para '+fresh.length+' novos jogos. Exporte a página ou gere um parcial menor.';return}
+const old=games[t].slice();
+fresh.forEach((g,j)=>games[t][slots[j]]=g);
+if(!persist()){games[t]=old;return}
+fillSelect();if(!selected.length)loadGame();render();
+byId('fmsg').textContent=fresh.length+' novos jogos salvos. Os anteriores foram mantidos.';
+}
+function exportF(){
+const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([rowsF.map(g=>g.map(pad).join(' ')).join('\n')],{type:'text/plain'}));
+a.download='fechamento-pagina-'+(pageF+1)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+seq.forEach(n=>{const b=document.createElement('button');b.id='ball'+n;b.textContent=pad(n);b.onclick=()=>markF(n);byId('fg').appendChild(b)});
+byId('price').addEventListener('input',refreshF);
+refreshF();
 
 fillSelect();
 loadGame();
