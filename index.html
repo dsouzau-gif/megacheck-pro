@@ -1447,6 +1447,265 @@ loadGame();
 render();
 
 </script>
+<script>
+(function(){
 
+let fixas = [];
+
+const painel = document.getElementById("fixedNumbers");
+
+if(!painel){
+alert("Painel de bolas fixas não encontrado.");
+return;
+}
+
+const tamanho = document.getElementById("fixedType");
+const quantidade = document.getElementById("fixedQuantity");
+const gerar = document.getElementById("fixedGenerate");
+
+function atualizarFixas(){
+
+painel.innerHTML = "";
+
+const total = Number(tamanho.value);
+
+for(let n=1;n<=60;n++){
+
+const bola = document.createElement("button");
+
+bola.type = "button";
+bola.className = "num";
+bola.textContent = String(n).padStart(2,"0");
+
+if(fixas.includes(n)){
+
+bola.style.background = "#FFD700";
+bola.style.color = "#000000";
+bola.style.fontWeight = "bold";
+bola.style.border = "2px solid #FFFFFF";
+
+}
+
+bola.onclick = function(){
+
+if(fixas.includes(n)){
+
+fixas = fixas.filter(x => x !== n);
+
+}else{
+
+if(fixas.length >= total-1){
+
+alert("Deixe pelo menos uma dezena aleatória.");
+return;
+
+}
+
+fixas.push(n);
+
+}
+
+fixas.sort((a,b)=>a-b);
+
+atualizarFixas();
+
+};
+
+painel.appendChild(bola);
+
+}
+
+document.getElementById("fixedCounter").textContent =
+"Bolas fixas: " +
+(fixas.length
+? fixas.map(n=>String(n).padStart(2,"0")).join(" - ")
+: "Nenhuma");
+
+document.getElementById("randomCounter").textContent =
+"Bolas aleatórias: " + (total-fixas.length);
+
+const vagas = limits[total] -
+games[total].filter(Boolean).length;
+
+document.getElementById("fixedAvailable").textContent =
+"Jogos disponíveis: " + vagas;
+
+gerar.disabled = false;
+
+}
+
+function gerarComFixas(){
+
+const total = Number(tamanho.value);
+const qtd = Number(quantidade.value);
+
+if(fixas.length === 0){
+
+alert("Marque pelo menos uma bola fixa.");
+return;
+
+}
+
+if(fixas.length >= total){
+
+alert("Retire algumas bolas fixas.");
+return;
+
+}
+
+if(!Number.isInteger(qtd) || qtd < 1){
+
+alert("Informe uma quantidade válida.");
+return;
+
+}
+
+const vagas = [];
+
+for(let i=0;i<limits[total];i++){
+
+if(!games[total][i]){
+vagas.push(i);
+}
+
+}
+
+if(vagas.length === 0){
+
+alert("Este grupo está completo. Exclua um jogo para liberar uma vaga.");
+return;
+
+}
+
+if(qtd > vagas.length){
+
+alert("Você possui apenas " + vagas.length + " vagas.");
+return;
+
+}
+
+const novos = [];
+
+const existentes = new Set(
+games[total]
+.filter(Boolean)
+.map(g=>[...g].sort((a,b)=>a-b).join(","))
+);
+
+let tentativas = 0;
+
+while(novos.length < qtd && tentativas < 10000){
+
+tentativas++;
+
+const jogo = [...fixas];
+
+while(jogo.length < total){
+
+const numero = Math.floor(Math.random()*60)+1;
+
+if(!jogo.includes(numero)){
+jogo.push(numero);
+}
+
+}
+
+jogo.sort((a,b)=>a-b);
+
+const codigo = jogo.join(",");
+
+if(!existentes.has(codigo)){
+
+existentes.add(codigo);
+novos.push(jogo);
+
+}
+
+}
+
+if(novos.length !== qtd){
+
+alert("Não foi possível gerar todas as combinações.");
+return;
+
+}
+
+novos.forEach((jogo,i)=>{
+
+games[total][vagas[i]] = jogo;
+
+});
+
+const salvo = persist();
+
+fillSelect();
+render();
+atualizarFixas();
+
+let resultado = "<h3>Jogos gerados</h3>";
+
+novos.forEach((jogo,i)=>{
+
+resultado += '<div class="game">';
+
+resultado += "Jogo " + (vagas[i]+1) + "<br>";
+
+resultado += jogo.map(n=>{
+
+const numero = String(n).padStart(2,"0");
+
+if(fixas.includes(n)){
+
+return '<span style="color:#FFD700;font-weight:bold;font-size:19px">'+
+numero+'</span>';
+
+}
+
+return numero;
+
+}).join(" - ");
+
+resultado += "</div>";
+
+});
+
+document.getElementById("fixedMessage").innerHTML =
+resultado;
+
+if(salvo !== false){
+alert(qtd + " jogos gerados com sucesso!");
+}
+
+}
+
+window.updateFixed = atualizarFixas;
+
+window.clearFixed = function(){
+
+fixas = [];
+
+document.getElementById("fixedMessage").innerHTML = "";
+
+atualizarFixas();
+
+};
+
+window.generateFixedGames = gerarComFixas;
+
+gerar.onclick = gerarComFixas;
+
+tamanho.onchange = function(){
+
+fixas = [];
+atualizarFixas();
+
+};
+
+quantidade.oninput = atualizarFixas;
+
+atualizarFixas();
+
+})();
+</script>
 </body>
 </html>
