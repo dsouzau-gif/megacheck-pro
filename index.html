@@ -16,7 +16,7 @@ button{background:#245b3d;color:white;cursor:pointer;margin:3px}
 button.active,button.selected{background:#42ed91;color:#092416;font-weight:bold}
 button:disabled{opacity:.5;cursor:not-allowed}
 select,input{background:#0b1c13;color:white}
-#numbers,#baseNumbers,#fg,#pick40{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:15px 0}
+#numbers,#baseNumbers,#fg,#pick40,#grid38{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:15px 0}
 .num{padding:12px 0;margin:0;width:100%}
 .game{padding:12px;border-bottom:1px solid #396047}
 .hit{color:#43ed91;font-weight:bold}
@@ -29,7 +29,7 @@ select,input{background:#0b1c13;color:white}
 #baseStatus{color:#b9e8ca;line-height:1.5}
 #baseMessage{line-height:1.5}
 @media(max-width:550px){
-#numbers,#baseNumbers,#fg,#pick40{grid-template-columns:repeat(6,1fr)}
+#numbers,#baseNumbers,#fg,#pick40,#grid38{grid-template-columns:repeat(6,1fr)}
 }
 #baseNumbers.fixed .selected,.gold{background:#ffd43b;color:#14281e;font-weight:bold;border-radius:6px}
 .gold{padding:3px}
@@ -43,8 +43,30 @@ select,input{background:#0b1c13;color:white}
 <h1>MEGA CHECK PRO</h1>
 <p class="subtitle">Gerenciador de jogos e bolões</p>
 
-<section class="base-panel">
-<h2>40 jogos só com minhas dezenas · v3.7</h2>
+<section>
+<h2>Grupos do bolão · v3.8</h2>
+<div id="groups">
+<button class="active" onclick="groupTab(6,this)">40 jogos de 6 dezenas</button>
+<button onclick="groupTab(7,this)">20 jogos de 7 dezenas</button>
+<button onclick="groupTab(8,this)">5 jogos de 8 dezenas</button>
+</div>
+<p id="totals38"></p>
+<a style="color:#43ed91" href="#manual" onclick="changeType(active38,document.getElementById('types').children[active38-6])">Montar ou editar jogo manualmente</a>
+</section>
+<section id="extra38" hidden>
+<h2 id="title38"></h2>
+<p>Marque as dezenas permitidas ou selecione todas. Os jogos já salvos serão mantidos.</p>
+<div id="grid38"></div>
+<button onclick="pools38[active38]=new Set(seq);draw38()">Marcar todas</button>
+<button onclick="pools38[active38].clear();draw38()">Limpar seleção</button>
+<p id="count38"></p>
+<button class="active" id="make38" onclick="fill38()"></button>
+<p id="status38" role="status"></p>
+<a href="#summary" style="color:#43ed91">Ver resumo do bolão</a>
+<div id="games38"></div>
+</section>
+<section class="base-panel" id="six38">
+<h2>40 jogos só com minhas dezenas</h2>
 <p>Marque de 9 a 60 dezenas. Cada jogo terá 6 delas, sem fixas.</p>
 <div id="pick40"></div>
 <button id="all40">Marcar todas</button><button id="clear40">Limpar seleção</button>
@@ -220,7 +242,7 @@ rows=[];batch40.rows=[];chosen.clear();update();return true;
 update();if(rows.length)display('Último fechamento salvo neste navegador.');
 })();
 </script>
-<details><summary>Outros geradores e montagem manual</summary><section class="base-panel">
+<details><summary>Outros geradores</summary><section class="base-panel">
 <h2 style="color:#ffd43b">Outros fechamentos</h2>
 <label>Dezenas por jogo <select id="ft" onchange="if(this.value!=='6' && byId('fm').value==='forty')byId('fm').value='all';refreshF()"><option>6</option><option>7</option><option>8</option></select></label>
 <p>Marque as dezenas que podem entrar nos jogos. Nenhuma é fixa. Para 40 jogos diferentes, escolha de 9 a 60 dezenas.</p>
@@ -271,7 +293,11 @@ update();if(rows.length)display('Último fechamento salvo neste navegador.');
 <div id="preview"></div><button hidden id="saveList" onclick="saveListNow()">Salvar prévia</button>
 <p id="baseMessage" role="status"></p>
 <p class="subtitle">As combinações são aleatórias. Escolher dezenas específicas não torna uma combinação mais provável no sorteio.</p>
-</section><section>
+</section>
+
+
+
+</details><section id="manual">
 <h2>Montar jogos</h2>
 <div id="types">
 <button onclick="changeType(6,this)" class="active">6 dezenas</button>
@@ -289,11 +315,7 @@ update();if(rows.length)display('Último fechamento salvo neste navegador.');
 <button onclick="randomGame()">Gerar dezenas</button>
 <button onclick="clearSelection()">Limpar seleção</button>
 <button onclick="generateAll()">Preencher jogos vazios</button>
-</section>
-
-
-
-</details><section>
+</section><section>
 <h2>Resumo do bolão</h2>
 <div id="summary"></div>
 <label>Quantidade de cotas:</label>
@@ -627,7 +649,49 @@ games[t].forEach((g,i)=>add(g,i,'Jogo '+(i+1)));
 return out;
 }
 batch40.onChange=render;
+let active38=6;
+const pools38={7:new Set(),8:new Set()};
+function groupTab(t,btn){
+active38=t;
+for(const b of byId('groups').children)b.classList.toggle('active',b===btn);
+byId('six38').hidden=t!==6;
+byId('extra38').hidden=t===6;
+byId('status38').textContent='';
+draw38();
+}
+function draw38(){
+byId('totals38').textContent=[6,7,8].map(t=>t+' dezenas: '+tickets(t).length).join(' · ');
+const t=active38;if(t===6)return;
+const pool=pools38[t],grid=byId('grid38'),left=limits[t]-games[t].filter(Boolean).length;
+byId('title38').textContent=limits[t]+' jogos de '+t+' dezenas';
+grid.innerHTML='';
+for(const n of seq){
+const b=document.createElement('button');b.textContent=pad(n);b.className='num'+(pool.has(n)?' selected':'');
+b.onclick=()=>{if(pool.has(n))pool.delete(n);else pool.add(n);draw38()};
+grid.appendChild(b);
+}
+byId('status38').textContent='';
+byId('count38').textContent=pool.size+' dezenas marcadas · '+left+' vagas disponíveis';
+byId('make38').textContent=left?'Gerar e salvar '+left+' jogos de '+t+' dezenas':'Grupo completo';
+byId('make38').disabled=!left;
+byId('games38').innerHTML=tickets(t).map(x=>'<div class="game">'+x.label+' · '+x.g.map(pad).join(' - ')+'</div>').join('');
+}
+function fill38(){
+const t=active38,pool=[...pools38[t]],old=games[t].slice(),slots=seq.slice(0,limits[t]).map(n=>n-1).filter(j=>!old[j]);
+if(!slots.length)return;
+const blocked=new Set(old.filter(g=>g&&g.every(n=>pool.includes(n))).map(key));
+if(choose(pool.length,t)-blocked.size<slots.length){
+byId('status38').textContent='Marque mais dezenas para completar o grupo. Com o grupo vazio, o mínimo é 9. Você também pode clicar em Marcar todas.';return;
+}
+const list=buildBaseGames(pool,t,slots.length,blocked);
+if(list.length!==slots.length)return;
+list.forEach((g,j)=>games[t][slots[j]]=g);
+if(!persist()){games[t]=old;return}
+fillSelect();if(type===t&&!selected.length)loadGame();render();
+byId('status38').textContent=list.length+' jogos salvos e incluídos no resumo.';
+}
 function render(){
+draw38();
 let total=0;
 let summary='';
 let saved='';
