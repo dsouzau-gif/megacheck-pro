@@ -35,6 +35,7 @@ select,input{background:#0b1c13;color:white}
 .gold{padding:3px}
 #baseGenerate{background:#ffd43b;color:#14281e;font-weight:bold}
 #baseMessage{color:#ffd43b}
+#stats40{line-height:1.5}#stats40 h3{color:#43ed91}#stats40 details{margin:7px 0;border:1px solid #397451;border-radius:10px;padding:9px}#stats40 summary{cursor:pointer;font-weight:bold;padding:5px}#stats40 table{width:100%;font-size:14px;text-align:left;border-collapse:collapse}#stats40 td,#stats40 th{padding:7px;border-bottom:1px solid #315940}#stats40 th{color:#a6efc2}.scroll40{overflow:auto;max-height:370px}.freq40{display:grid;grid-template-columns:repeat(auto-fit,minmax(73px,1fr));gap:6px}.freq40>div{background:#081510;padding:6px;border-radius:6px;font-size:14px}.freq40 b{color:#8fffb2}
 </style>
 </head>
 <body>
@@ -43,7 +44,7 @@ select,input{background:#0b1c13;color:white}
 <p class="subtitle">Gerenciador de jogos e bolões</p>
 
 <section class="base-panel">
-<h2>40 jogos só com minhas dezenas · v3.5</h2>
+<h2>40 jogos só com minhas dezenas · v3.6</h2>
 <p>Marque de 9 a 60 dezenas. Cada jogo terá 6 delas, sem fixas.</p>
 <div id="pick40"></div>
 <button id="all40">Marcar todas</button><button id="clear40">Limpar seleção</button>
@@ -52,7 +53,7 @@ select,input{background:#0b1c13;color:white}
 <p id="notice40" role="status"></p>
 <div id="result40" hidden>
 <button id="download40">Baixar os 40 jogos em TXT</button>
-<div id="list40"></div>
+<div id="stats40"></div><div id="list40"></div>
 </div>
 <p>O último fechamento fica separado dos jogos antigos. Baixe uma cópia antes de gerar outro. A distribuição não garante prêmio.</p>
 </section>
@@ -125,10 +126,60 @@ $('counter40').textContent=chosen.size+' marcadas • '+[...chosen].sort((a,b)=>
 $('notice40').textContent=chosen.size<9?'Faltam '+(9-chosen.size)+' para gerar 40 jogos diferentes.':'Seleção pronta.';
 $('result40').hidden=true;
 }
+function analyze40(games40){
+const hist=[
+[10,27,40,46,49,58],[2,10,34,37,43,50],[3,4,29,36,45,55],[14,32,33,36,41,52],
+[20,30,36,38,47,53],[1,5,11,16,20,56],[2,18,31,42,51,56],[5,11,22,24,51,53],
+[3,6,10,17,34,37],[5,10,12,18,25,33],[3,35,38,40,57,58],[17,20,22,35,41,42],
+[12,15,23,32,33,46],[4,5,10,34,58,59],[21,24,33,41,48,56],[1,17,19,29,50,57],[9,13,21,32,33,59]];
+const nums=Array.from({length:60},(_,i)=>i+1),never=nums.filter(n=>!hist.some(h=>h.includes(n)));
+const freq=nums.map(n=>games40.filter(g=>g.includes(n)).length),peak=Math.max(...freq);
+const pairs=new Map(),triples=new Map();
+function add(map,a,i){
+const k=a.map(pad).join('–');
+if(!map.has(k))map.set(k,[]);
+map.get(k).push(pad(i+1));
+}
+const info=games40.map((raw,i)=>{
+const g=[...raw].sort((a,b)=>a-b);
+for(let a=0;a<6;a++)for(let b=a+1;b<6;b++){
+add(pairs,[g[a],g[b]],i);
+for(let c=b+1;c<6;c++)add(triples,[g[a],g[b],g[c]],i);
+}
+const ev=g.filter(n=>n%2===0).length,sum=g.reduce((a,b)=>a+b,0);
+const adj=g.filter(n=>g.includes(n+1)).map(n=>pad(n)+'–'+pad(n+1));
+const hits=hist.map(h=>g.filter(n=>h.includes(n))),best=Math.max(...hits.map(a=>a.length));
+return {g,ev,sum,adj,hits,best,unused:g.filter(n=>never.includes(n))};
+});
+const sums=info.map(x=>x.sum),mean=(sums.reduce((a,b)=>a+b,0)/40).toLocaleString('pt-BR',{maximumFractionDigits:2});
+const fold=(title,body)=>'<details><summary>'+title+'</summary>'+body+'</details>';
+const table=(head,data)=>'<div class="scroll40"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+data.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+function combos(map,label){
+const a=[...map].filter(x=>x[1].length>1).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0]));
+return fold(label+' repetidas ('+a.length+')',a.length?table(['Dezenas','Vezes','Jogos'],a.map(([k,v])=>[k,v.length,v.join(', ')])):'Nenhuma repetição.');
+}
+const summary=hist.map((h,j)=>{
+const counts=info.map(x=>x.hits[j].length),m=Math.max(...counts);
+return [2009+j,h.map(pad).join(' '),m,counts.map((n,i)=>n===m?pad(i+1):'').filter(Boolean).join(', ')];
+});
+$('stats40').innerHTML='<h3>Análise dos 40 jogos</h3><p><b>'+freq.filter(Boolean).length+' dezenas usadas</b> em 240 posições · '+info.filter(x=>x.adj.length).length+' jogos com consecutivas.</p>'+
+'<p>Somas de '+Math.min(...sums)+' a '+Math.max(...sums)+' · Média '+mean+'</p>'+
+'<p>Mais frequentes ('+peak+' vezes): '+nums.filter(n=>freq[n-1]===peak).map(pad).join(' · ')+'</p>'+
+fold('Frequência das 60 dezenas','<div class="freq40">'+nums.map(n=>'<div><b>'+pad(n)+'</b> '+freq[n-1]+'×<div style="background:#42ed91;height:4px;width:'+100*freq[n-1]/peak+'%"></div></div>').join('')+'</div>')+
+fold('Pares, ímpares e somas',table(['Pares','Ímpares','Jogos'],[0,1,2,3,4,5,6].map(n=>[n,6-n,info.filter(x=>x.ev===n).length]))+table(['Soma','Jogos'],[...new Set(sums)].sort((a,b)=>a-b).map(n=>[n,sums.filter(v=>v===n).length])))+
+combos(pairs,'Duplas')+combos(triples,'Trincas')+
+'<p>Dezenas que nunca saíram na Mega da Virada entre 2009 e 2025: '+never.map(pad).join(' · ')+'. Aparecem em '+info.filter(x=>x.unused.length).length+' dos seus jogos.</p>'+
+fold('Comparar com as 17 edições',table(['Ano','Sorteio','Máx. de acertos','Jogos com esse máximo'],summary))+
+fold('Detalhes dos 40 jogos',info.map((x,i)=>fold('Jogo '+pad(i+1)+' · '+x.g.map(pad).join(' '),'<p>'+x.ev+' pares e '+(6-x.ev)+' ímpares · Soma '+x.sum+'<br>Consecutivas: '+(x.adj.join(', ')||'nenhuma')+'<br>Inéditas: '+(x.unused.map(pad).join(' ')||'nenhuma')+'</p>'+table(['Edição','Acertos','Em comum'],x.hits.map((h,j)=>[2009+j,h.length,h.map(pad).join(' ')||'—'])))).join(''))+
+'<p class="subtitle">Histórico fixo de 2009 a 2025. A comparação não prevê resultados. <a style="color:#91edbf" href="https://www.somatematica.com.br/megaVirada.php" target="_blank" rel="noopener">Ver sorteios</a></p>';
+return {freq,never,info,pairs,triples};
+}
+
 function display(msg){
 $('notice40').textContent=msg;
 $('list40').innerHTML=rows.map((g,i)=>'<div class="game">Jogo '+pad(i+1)+' — '+g.map(pad).join(' · ')+'</div>').join('');
 $('result40').hidden=false;
+analyze40(rows);
 }
 for(let n=1;n<=60;n++){
 const b=document.createElement('button');b.textContent=pad(n);
