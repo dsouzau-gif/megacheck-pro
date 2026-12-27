@@ -14,14 +14,22 @@ section{background:#14281e;padding:16px;border-radius:12px;margin:15px 0}
 button,select,input{padding:12px;border-radius:8px;border:1px solid #397451;font-size:15px}
 button{background:#245b3d;color:white;cursor:pointer;margin:3px}
 button.active,button.selected{background:#42ed91;color:#092416;font-weight:bold}
+button:disabled{opacity:.5;cursor:not-allowed}
 select,input{background:#0b1c13;color:white}
-#numbers{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:15px 0}
+#numbers,#baseNumbers{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:15px 0}
 .num{padding:12px 0;margin:0;width:100%}
 .game{padding:12px;border-bottom:1px solid #396047}
 .hit{color:#43ed91;font-weight:bold}
 .danger{background:#a32e39}
+.base-panel{border:1px solid #397451}
+.base-panel h2{color:#43ed91}
+.base-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.base-controls label{display:flex;flex-direction:column;gap:7px}
+#baseQuantity{width:110px}
+#baseStatus{color:#b9e8ca;line-height:1.5}
+#baseMessage{line-height:1.5}
 @media(max-width:550px){
-#numbers{grid-template-columns:repeat(6,1fr)}
+#numbers,#baseNumbers{grid-template-columns:repeat(6,1fr)}
 }
 </style>
 </head>
@@ -48,6 +56,31 @@ select,input{background:#0b1c13;color:white}
 <button onclick="randomGame()">Gerar dezenas</button>
 <button onclick="clearSelection()">Limpar seleção</button>
 <button onclick="generateAll()">Preencher jogos vazios</button>
+</section>
+
+<section class="base-panel">
+<h2>Gerar jogos com dezenas escolhidas</h2>
+<p>Marque as dezenas-base. O gerador usará somente esses números e preencherá os jogos vazios do grupo escolhido, sem repetir jogos.</p>
+<div class="base-controls">
+<label>Dezenas por jogo
+<select id="baseType" onchange="updateBaseStatus()">
+<option value="6">6 dezenas</option>
+<option value="7">7 dezenas</option>
+<option value="8">8 dezenas</option>
+</select>
+</label>
+<label>Quantidade de jogos
+<input id="baseQuantity" type="number" min="1" max="40" step="1" value="1" oninput="updateBaseStatus()">
+</label>
+</div>
+<div id="baseNumbers"></div>
+<p id="baseCounter" aria-live="polite"></p>
+<button onclick="setBase(true)">Selecionar todas</button>
+<button onclick="setBase(false)">Limpar dezenas-base</button>
+<p id="baseStatus" aria-live="polite"></p>
+<button id="baseGenerate" onclick="generateFromBase()">Gerar e salvar jogos</button>
+<p id="baseMessage" role="status"></p>
+<p class="subtitle">As combinações são aleatórias. Escolher dezenas específicas não torna uma combinação mais provável no sorteio.</p>
 </section>
 
 <section>
@@ -80,11 +113,12 @@ select,input{background:#0b1c13;color:white}
 const limits={6:40,7:20,8:5};
 let type=6;
 let selected=[];
+let baseSelected=[];
 let games={6:[],7:[],8:[]};
 
 try{
 const stored=JSON.parse(localStorage.getItem('megacheckpro-v2'));
-if(stored && stored[6] && stored[7] && stored[8]){
+if(stored && Array.isArray(stored[6]) && Array.isArray(stored[7]) && Array.isArray(stored[8])){
 games=stored;
 }
 }catch(e){}
@@ -96,8 +130,10 @@ return String(n).padStart(2,'0');
 function persist(){
 try{
 localStorage.setItem('megacheckpro-v2',JSON.stringify(games));
+return true;
 }catch(e){
 alert('Nao foi possivel salvar no navegador.');
+return false;
 }
 }
 
@@ -181,10 +217,10 @@ alert('Este jogo ja existe.');
 return;
 }
 games[type][i]=[...selected].sort((a,b)=>a-b);
-persist();
+const ok=persist();
 fillSelect();
 render();
-alert('Jogo salvo!');
+if(ok)alert('Jogo salvo!');
 }
 
 function generate(t,ignore=-1){
@@ -219,6 +255,129 @@ loadGame();
 render();
 }
 
+// Novo gerador: seleção independente e combinações sem repetição.
+function drawBase(){
+const box=document.getElementById('baseNumbers');
+box.innerHTML='';
+for(let n=1;n<=60;n++){
+const b=document.createElement('button');
+b.type='button';
+b.className='num';
+b.textContent=pad(n);
+b.setAttribute('aria-label','Dezena '+pad(n));
+b.onclick=()=>{
+baseSelected=baseSelected.includes(n)?baseSelected.filter(x=>x!==n):[...baseSelected,n];
+syncBaseButtons();
+updateBaseStatus();
+};
+box.appendChild(b);
+}
+syncBaseButtons();
+}
+
+function syncBaseButtons(){
+document.querySelectorAll('#baseNumbers button').forEach((b,i)=>{
+const active=baseSelected.includes(i+1);
+b.classList.toggle('selected',active);
+b.setAttribute('aria-pressed',String(active));
+});
+document.getElementById('baseCounter').textContent='Dezenas-base selecionadas: '+baseSelected.length+' de 60';
+}
+
+function setBase(all){
+baseSelected=all?Array.from({length:60},(_,i)=>i+1):[];
+syncBaseButtons();
+updateBaseStatus();
+}
+
+function choose(n,k){
+if(k<0||k>n)return 0;
+k=Math.min(k,n-k);
+let c=1;
+for(let i=1;i<=k;i++)c=c*(n-i+1)/i;
+return Math.round(c);
+}
+
+function baseInfo(){
+const t=Number(document.getElementById('baseType').value);
+const pool=[...baseSelected].sort((a,b)=>a-b);
+const allowed=new Set(pool);
+const blocked=new Set(games[t].filter(g=>g && g.length===t && g.every(n=>allowed.has(n))).map(key));
+const empty=Array.from({length:limits[t]},(_,i)=>i).filter(i=>!games[t][i]);
+const available=choose(pool.length,t)-blocked.size;
+return {t,pool,blocked,empty,available,max:Math.max(0,Math.min(empty.length,available))};
+}
+
+function updateBaseStatus(){
+const info=baseInfo();
+const input=document.getElementById('baseQuantity');
+input.max=String(info.max||1);
+const count=Number(input.value);
+let msg='Vagas no grupo: '+info.empty.length+' de '+limits[info.t]+'. ';
+if(info.pool.length<info.t){
+msg+='Selecione pelo menos '+info.t+' dezenas.';
+}else{
+msg+='Combinações inéditas possíveis: '+Math.max(0,info.available).toLocaleString('pt-BR')+'. Você pode gerar até '+info.max+' jogo(s) neste grupo.';
+}
+document.getElementById('baseStatus').textContent=msg;
+document.getElementById('baseGenerate').disabled=!(Number.isInteger(count)&&count>=1&&count<=info.max);
+}
+
+function randomCombination(pool,t){
+const a=[...pool];
+for(let i=0;i<t;i++){
+const j=i+Math.floor(Math.random()*(a.length-i));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a.slice(0,t).sort((x,y)=>x-y);
+}
+
+function* combinations(pool,t,start=0,partial=[]){
+if(partial.length===t){yield partial;return;}
+for(let i=start;i<=pool.length-(t-partial.length);i++){
+yield* combinations(pool,t,i+1,[...partial,pool[i]]);
+}
+}
+
+function buildBaseGames(pool,t,count,blocked){
+const seen=new Set(blocked);
+const list=[];
+function add(a){
+const k=key(a);
+if(!seen.has(k)){seen.add(k);list.push(a);}
+}
+for(let i=0;i<1000&&list.length<count;i++)add(randomCombination(pool,t));
+// Fallback finito quando restam poucas combinações possíveis.
+if(list.length<count){
+for(const a of combinations(pool,t)){
+add(a);
+if(list.length===count)break;
+}
+}
+return list;
+}
+
+function generateFromBase(){
+const info=baseInfo();
+const count=Number(document.getElementById('baseQuantity').value);
+if(!Number.isInteger(count)||count<1||count>info.max){
+document.getElementById('baseMessage').textContent='Verifique a seleção e a quantidade de jogos.';
+return;
+}
+const list=buildBaseGames(info.pool,info.t,count,info.blocked);
+if(list.length!==count){
+document.getElementById('baseMessage').textContent='Não há combinações suficientes.';
+return;
+}
+list.forEach((g,i)=>{games[info.t][info.empty[i]]=g;});
+const ok=persist();
+fillSelect();
+// Exibe o jogo recém-preenchido se não houver uma seleção manual em andamento.
+if(selected.length===0)loadGame();
+render();
+document.getElementById('baseMessage').textContent=count+' jogo(s) de '+info.t+' dezenas gerados'+(ok?' e salvos.':'. Atenção: não foi possível salvar no navegador.')+' Nenhum jogo anterior foi substituído.';
+}
+
 function money(n){
 return n.toLocaleString('pt-BR',{
 style:'currency',currency:'BRL'
@@ -249,6 +408,7 @@ document.getElementById('saved').innerHTML=saved;
 document.getElementById('cost').innerHTML=
 'Total dos jogos salvos: <b>'+money(total)+'</b><br>Valor por cota: <b>'+money(total/quotas)+'</b>';
 document.getElementById('check').innerHTML='';
+updateBaseStatus();
 }
 
 function checkResult(){
@@ -298,10 +458,12 @@ persist();
 fillSelect();
 loadGame();
 render();
+document.getElementById('baseMessage').textContent='';
 }
 
 fillSelect();
 loadGame();
+drawBase();
 render();
 </script>
 </body>
