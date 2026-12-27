@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu Bolão Mega-Sena</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:15px;
+ background:#080e1c;color:white;
+ font-family:Arial,sans-serif
+}
+.container{max-width:850px;margin:auto}
+h1{text-align:center;color:#39e58c}
+h2{color:#39e58c}
+.panel{
+ background:#152238;padding:18px;
+ border-radius:14px;margin:15px 0
+}
+.info{
+ display:flex;justify-content:space-around;
+ flex-wrap:wrap;gap:10px;text-align:center
+}
+.info div{background:#223653;padding:12px;border-radius:10px}
+.info strong{display:block;color:#39e58c;font-size:22px}
+button{
+ border:0;border-radius:8px;padding:11px;
+ background:#29415e;color:white;
+ font-weight:bold;cursor:pointer;margin:3px
+}
+button.active,.save{background:#39e58c;color:#071b10}
+.numbers{
+ display:grid;grid-template-columns:repeat(10,1fr);
+ gap:7px;margin:18px 0
+}
+.num{
+ aspect-ratio:1;border-radius:50%;
+ padding:0;font-size:14px;
+ background:#29415e
+}
+.num.selected{background:#39e58c;color:#061a10}
+select{padding:10px;border-radius:8px}
+.game{
+ background:#223653;padding:12px;
+ margin:8px 0;border-radius:9px
+}
+.balls{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.ball{
+ background:#39e58c;color:#061a10;
+ width:32px;height:32px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ font-weight:bold
+}
+@media(max-width:480px){
+ .numbers{gap:4px}
+ .num{font-size:12px}
+}
+@media print{
+ body{background:white;color:black}
+ .panel button,.numbers,.controls{display:none}
+ .panel{background:white;color:black}
+ .game{background:#eee;break-inside:avoid}
+ .ball{border:1px solid #333}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🎯 MEU BOLÃO MEGA-SENA</h1>
+
+<div class="panel info">
+ <div><strong id="total">0/65</strong>Jogos salvos</div>
+ <div><strong>30</strong>Participantes</div>
+ <div><strong id="dezenas">0</strong>Dezenas salvas</div>
+</div>
+
+<div class="panel">
+<h2>1. Escolha o tipo de jogo</h2>
+
+<div class="controls">
+<button class="active" onclick="changeType(6,this)">6 dezenas</button>
+<button onclick="changeType(7,this)">7 dezenas</button>
+<button onclick="changeType(8,this)">8 dezenas</button>
+</div>
+
+<p>Selecione o número do jogo:</p>
+<select id="gameNumber" onchange="loadGame()"></select>
+
+<p id="counter">0 dezenas selecionadas</p>
+
+<div class="numbers" id="numbers"></div>
+
+<button onclick="clearGame()">Limpar</button>
+<button onclick="randomGame()">Aleatório</button>
+<button class="save" onclick="saveGame()">SALVAR JOGO</button>
+<p id="message"></p>
+</div>
+
+<div class="panel">
+<h2>2. Seus jogos</h2>
+<button onclick="exportGames()">BAIXAR JOGOS TXT</button>
+<button onclick="window.print()">IMPRIMIR / PDF</button>
+<button onclick="deleteAll()">APAGAR TUDO</button>
+<div id="gameList"></div>
+</div>
+
+</div>
+
+<script>
+const limits={6:40,7:20,8:5};
+let type=6;
+let selected=[];
+
+let games={
+ 6:Array(40).fill(null),
+ 7:Array(20).fill(null),
+ 8:Array(5).fill(null)
+};
+
+function pad(n){return String(n).padStart(2,'0')}
+
+function changeType(t,btn){
+ type=t;
+ selected=[];
+ document.querySelectorAll('.controls button')
+ .forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ fillSelect();
+ loadGame();
+}
+
+function fillSelect(){
+ let s=document.getElementById('gameNumber');
+ s.innerHTML='';
+ for(let i=1;i<=limits[type];i++){
+  let o=document.createElement('option');
+  o.value=i;
+  o.textContent='Jogo '+i+
+  (games[type][i-1]?' ✓':'');
+  s.appendChild(o);
+ }
+}
+
+function drawNumbers(){
+ let box=document.getElementById('numbers');
+ box.innerHTML='';
+ for(let n=1;n<=60;n++){
+  let b=document.createElement('button');
+  b.className='num'+
+  (selected.includes(n)?' selected':'');
+  b.textContent=pad(n);
+  b.onclick=()=>toggleNumber(n);
+  box.appendChild(b);
+ }
+ u…
