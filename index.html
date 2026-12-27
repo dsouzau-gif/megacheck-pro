@@ -16,7 +16,7 @@ button{background:#245b3d;color:white;cursor:pointer;margin:3px}
 button.active,button.selected{background:#42ed91;color:#092416;font-weight:bold}
 button:disabled{opacity:.5;cursor:not-allowed}
 select,input{background:#0b1c13;color:white}
-#numbers,#baseNumbers,#fg{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:15px 0}
+#numbers,#baseNumbers,#fg,#pick40{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:15px 0}
 .num{padding:12px 0;margin:0;width:100%}
 .game{padding:12px;border-bottom:1px solid #396047}
 .hit{color:#43ed91;font-weight:bold}
@@ -29,7 +29,7 @@ select,input{background:#0b1c13;color:white}
 #baseStatus{color:#b9e8ca;line-height:1.5}
 #baseMessage{line-height:1.5}
 @media(max-width:550px){
-#numbers,#baseNumbers,#fg{grid-template-columns:repeat(6,1fr)}
+#numbers,#baseNumbers,#fg,#pick40{grid-template-columns:repeat(6,1fr)}
 }
 #baseNumbers.fixed .selected,.gold{background:#ffd43b;color:#14281e;font-weight:bold;border-radius:6px}
 .gold{padding:3px}
@@ -43,7 +43,125 @@ select,input{background:#0b1c13;color:white}
 <p class="subtitle">Gerenciador de jogos e bolões</p>
 
 <section class="base-panel">
-<h2 style="color:#ffd43b">Fechamento 40 × 6 • v3.4</h2>
+<h2>40 jogos só com minhas dezenas · v3.5</h2>
+<p>Marque de 9 a 60 dezenas. Cada jogo terá 6 delas, sem fixas.</p>
+<div id="pick40"></div>
+<button id="all40">Marcar todas</button><button id="clear40">Limpar seleção</button>
+<p id="counter40" aria-live="polite"></p>
+<button id="run40" class="active">Gerar 40 jogos</button>
+<p id="notice40" role="status"></p>
+<div id="result40" hidden>
+<button id="download40">Baixar os 40 jogos em TXT</button>
+<div id="list40"></div>
+</div>
+<p>O último fechamento fica separado dos jogos antigos. Baixe uma cópia antes de gerar outro. A distribuição não garante prêmio.</p>
+</section>
+<script>
+(function(){
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),key=a=>a.join(',');
+const chosen=new Set(), buttons=[], storageKey='megacheck-40-escolhidas-v35';
+let rows=[];
+function randomCombination(pool,t){
+const a=[...pool];
+for(let i=0;i<t;i++){
+const j=i+Math.floor(Math.random()*(a.length-i));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a.slice(0,t).sort((x,y)=>x-y);
+}
+
+function* combinations(pool,t,start=0,partial=[]){
+if(partial.length===t){yield partial;return;}
+for(let i=start;i<=pool.length-(t-partial.length);i++){
+yield* combinations(pool,t,i+1,[...partial,pool[i]]);
+}
+}
+
+function buildBaseGames(pool,t,count,blocked,fixed=[]){
+const seen=new Set(blocked);
+const list=[];
+function add(a){
+a=[...fixed,...a].sort((x,y)=>x-y);
+const k=key(a);
+if(!seen.has(k)){seen.add(k);list.push(a);}
+}
+for(let i=0;i<1000&&list.length<count;i++)add(randomCombination(pool,t));
+// Fallback finito quando restam poucas combinações possíveis.
+if(list.length<count){
+for(const a of combinations(pool,t)){
+add(a);
+if(list.length===count)break;
+}
+}
+return list;
+}
+
+function balanced40(d){
+const list=buildBaseGames(d.pool,d.k,40,new Set(),[]);
+const keys=new Set(list.map(key));
+const freq=new Map(d.pool.map(n=>[n,list.filter(g=>g.includes(n)).length]));
+for(;;){
+const order=[...d.pool].sort((a,b)=>freq.get(a)-freq.get(b));
+const lo=order[0],hi=order[order.length-1];
+if(freq.get(hi)-freq.get(lo)<=1)return list;
+for(const g of list){
+if(!g.includes(hi)||g.includes(lo))continue;
+const candidate=g.map(n=>n===hi?lo:n).sort((a,b)=>a-b);
+if(keys.has(key(candidate)))continue;
+keys.delete(key(g));keys.add(key(candidate));
+g.splice(0,6,...candidate);
+freq.set(hi,freq.get(hi)-1);freq.set(lo,freq.get(lo)+1);
+break;
+}
+}
+}
+
+function valid(a){
+return Array.isArray(a)&&a.length===40&&a.every(g=>Array.isArray(g)&&g.length===6&&new Set(g).size===6&&g.every(n=>chosen.has(n)))&&new Set(a.map(key)).size===40;
+}
+function update(){
+buttons.forEach((b,i)=>{let on=chosen.has(i+1);b.className=on?'num selected':'num';b.setAttribute('aria-pressed',String(on))});
+$('counter40').textContent=chosen.size+' marcadas • '+[...chosen].sort((a,b)=>a-b).map(pad).join(' ');
+$('notice40').textContent=chosen.size<9?'Faltam '+(9-chosen.size)+' para gerar 40 jogos diferentes.':'Seleção pronta.';
+$('result40').hidden=true;
+}
+function display(msg){
+$('notice40').textContent=msg;
+$('list40').innerHTML=rows.map((g,i)=>'<div class="game">Jogo '+pad(i+1)+' — '+g.map(pad).join(' · ')+'</div>').join('');
+$('result40').hidden=false;
+}
+for(let n=1;n<=60;n++){
+const b=document.createElement('button');b.textContent=pad(n);
+b.onclick=()=>{if(chosen.has(n))chosen.delete(n);else chosen.add(n);update()};
+buttons.push(b);$('pick40').appendChild(b);
+}
+$('all40').onclick=()=>{buttons.forEach((b,i)=>chosen.add(i+1));update()};
+$('clear40').onclick=()=>{chosen.clear();update()};
+$('run40').onclick=()=>{
+if(chosen.size<9){update();return}
+rows=balanced40({pool:[...chosen],k:6});
+if(!valid(rows)){ $('notice40').textContent='Erro ao conferir os jogos. Gere de novo.';return }
+let msg='40 jogos gerados e guardados neste navegador.';
+try{localStorage.setItem(storageKey,JSON.stringify(rows))}catch(e){msg='40 jogos gerados. Baixe o TXT para guardar, pois o navegador bloqueou o salvamento.'}
+display(msg);
+};
+$('download40').onclick=()=>{
+const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([$('list40').innerText],{type:'text/plain;charset=utf-8'}));
+a.download='meus-40-jogos.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+try{
+const old=JSON.parse(localStorage.getItem(storageKey));
+if(Array.isArray(old)){
+old.flat().forEach(n=>{if(Number.isInteger(n)&&n>=1&&n<=60)chosen.add(n)});
+if(valid(old))rows=old;else chosen.clear();
+}
+}catch(e){chosen.clear()}
+update();if(rows.length)display('Último fechamento salvo neste navegador.');
+})();
+</script>
+<details><summary>Outros geradores e montagem manual</summary><section class="base-panel">
+<h2 style="color:#ffd43b">Outros fechamentos</h2>
 <label>Dezenas por jogo <select id="ft" onchange="if(this.value!=='6' && byId('fm').value==='forty')byId('fm').value='all';refreshF()"><option>6</option><option>7</option><option>8</option></select></label>
 <p>Marque as dezenas que podem entrar nos jogos. Nenhuma é fixa. Para 40 jogos diferentes, escolha de 9 a 60 dezenas.</p>
 <div id="fg"></div>
@@ -62,7 +180,7 @@ select,input{background:#0b1c13;color:white}
 <button onclick="saveF()">Salvar página</button>
 <button onclick="exportF()">Exportar página TXT</button>
 </div>
-<p class="subtitle">O completo contém todas as combinações possíveis com essas fixas. O parcial seleciona uma parte delas. Nenhum garante prêmio.</p>
+<p class="subtitle">O completo contém todas as combinações possíveis da seleção. O parcial seleciona uma parte delas. Nenhum garante prêmio.</p>
 </section>
 <section class="base-panel">
 <h2>Bolas fixas e dezenas-base</h2>
@@ -115,7 +233,7 @@ select,input{background:#0b1c13;color:white}
 
 
 
-<section>
+</details><section>
 <h2>Resumo do bolão</h2>
 <div id="summary"></div>
 <label>Quantidade de cotas:</label>
