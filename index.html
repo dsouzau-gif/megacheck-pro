@@ -44,20 +44,22 @@ select,input{background:#0b1c13;color:white}
 <p class="subtitle">Gerenciador de jogos e bolões</p>
 
 <section class="base-panel">
-<h2>40 jogos só com minhas dezenas · v3.6</h2>
+<h2>40 jogos só com minhas dezenas · v3.7</h2>
 <p>Marque de 9 a 60 dezenas. Cada jogo terá 6 delas, sem fixas.</p>
 <div id="pick40"></div>
 <button id="all40">Marcar todas</button><button id="clear40">Limpar seleção</button>
 <p id="counter40" aria-live="polite"></p>
 <button id="run40" class="active">Gerar 40 jogos</button>
 <p id="notice40" role="status"></p>
+<a style="color:#43ed91" href="#summary">Ver resumo do bolão</a>
 <div id="result40" hidden>
 <button id="download40">Baixar os 40 jogos em TXT</button>
 <div id="stats40"></div><div id="list40"></div>
 </div>
-<p>O último fechamento fica separado dos jogos antigos. Baixe uma cópia antes de gerar outro. A distribuição não garante prêmio.</p>
+<p>O resumo inclui o último fechamento e os demais jogos salvos, sem contar jogos idênticos duas vezes. Baixe uma cópia antes de gerar outro. A distribuição não garante prêmio.</p>
 </section>
 <script>
+const batch40={rows:[],onChange:null};
 (function(){
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),key=a=>a.join(',');
 const chosen=new Set(), buttons=[], storageKey='megacheck-40-escolhidas-v35';
@@ -179,6 +181,8 @@ function display(msg){
 $('notice40').textContent=msg;
 $('list40').innerHTML=rows.map((g,i)=>'<div class="game">Jogo '+pad(i+1)+' — '+g.map(pad).join(' · ')+'</div>').join('');
 $('result40').hidden=false;
+batch40.rows=rows;
+if(batch40.onChange)batch40.onChange();
 analyze40(rows);
 }
 for(let n=1;n<=60;n++){
@@ -190,6 +194,7 @@ $('all40').onclick=()=>{buttons.forEach((b,i)=>chosen.add(i+1));update()};
 $('clear40').onclick=()=>{chosen.clear();update()};
 $('run40').onclick=()=>{
 if(chosen.size<9){update();return}
+if(rows.length&&!confirm('Substituir o último fechamento de 40 jogos no bolão? Os jogos manuais serão mantidos.'))return;
 rows=balanced40({pool:[...chosen],k:6});
 if(!valid(rows)){ $('notice40').textContent='Erro ao conferir os jogos. Gere de novo.';return }
 let msg='40 jogos gerados e guardados neste navegador.';
@@ -208,6 +213,10 @@ old.flat().forEach(n=>{if(Number.isInteger(n)&&n>=1&&n<=60)chosen.add(n)});
 if(valid(old))rows=old;else chosen.clear();
 }
 }catch(e){chosen.clear()}
+batch40.clear=()=>{
+try{localStorage.removeItem(storageKey)}catch(e){alert('Não foi possível remover o fechamento salvo.');return false}
+rows=[];batch40.rows=[];chosen.clear();update();return true;
+};
 update();if(rows.length)display('Último fechamento salvo neste navegador.');
 })();
 </script>
@@ -607,6 +616,17 @@ style:'currency',currency:'BRL'
 });
 }
 
+function tickets(t){
+const seen=new Set(),out=[];
+function add(g,source,label){
+if(!g||seen.has(key(g)))return;
+seen.add(key(g));out.push({g,source,label});
+}
+if(t===6)batch40.rows.forEach((g,i)=>add(g,-1,'Fechamento '+pad(i+1)));
+games[t].forEach((g,i)=>add(g,i,'Jogo '+(i+1)));
+return out;
+}
+batch40.onChange=render;
 function render(){
 let total=0;
 let summary='';
@@ -616,14 +636,17 @@ const price=Number(document.getElementById('price').value)||0;
 const quotas=Math.max(1,Number(document.getElementById('quotas').value)||30);
 
 for(const t of [6,7,8]){
-const count=games[t].filter(Boolean).length;
-summary+='<p>'+t+' dezenas: '+count+' de '+limits[t]+' jogos</p>';
-total+=count*factors[t]*price;
-
+const list=tickets(t),count=list.length;
+const subtotal=count*factors[t]*price;
+summary+='<p><b>'+t+' dezenas: '+count+' jogos</b> · '+money(subtotal)+'</p>';
+if(t===6&&batch40.rows.length){
+const extra=count-40,overlap=games[6].filter(Boolean).length-extra;
+summary+='<p>40 do fechamento + '+extra+' outros jogos de 6 dezenas.'+(overlap?' Repetidos contados uma só vez: '+overlap+'.':'')+'</p>';
+}
+total+=subtotal;
 saved+='<h3>'+t+' dezenas</h3>';
-games[t].forEach((g,i)=>{
-if(!g)return;
-saved+='<div class="game">Jogo '+(i+1)+': '+g.map(pad).join(' - ')+' <button onclick="removeOne('+t+','+i+')">Excluir</button></div>';
+list.forEach(({g,source,label})=>{
+saved+='<div class="game">'+label+': '+g.map(pad).join(' - ')+(source<0?'':' <button onclick="removeOne('+t+','+source+')">Excluir</button>')+'</div>';
 });
 }
 document.getElementById('summary').innerHTML=summary;
@@ -645,12 +668,11 @@ return;
 
 let out='';
 for(const t of [6,7,8]){
-games[t].forEach((g,i)=>{
-if(!g)return;
+tickets(t).forEach(({g,label})=>{
 const hits=g.filter(n=>r.includes(n));
 const h=hits.length;
 const prize=h===6?'SENA':h===5?'QUINA':h===4?'QUADRA':'';
-out+='<div class="game">'+t+' dezenas - Jogo '+(i+1)+'<br>'+
+out+='<div class="game">'+t+' dezenas - '+label+'<br>'+
 g.map(n=>r.includes(n)?'<span class="hit">'+pad(n)+'</span>':pad(n)).join(' - ')+
 '<br>'+h+' acertos '+prize+'</div>';
 });
@@ -662,8 +684,8 @@ function exportGames(){
 let txt='MEGA CHECK PRO\n';
 for(const t of [6,7,8]){
 txt+='\n'+t+' DEZENAS\n';
-games[t].forEach((g,i)=>{
-if(g)txt+='Jogo '+(i+1)+': '+g.map(pad).join(' - ')+'\n';
+tickets(t).forEach(({g,label})=>{
+txt+=label+': '+g.map(pad).join(' - ')+'\n';
 });
 }
 const url=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
@@ -675,7 +697,8 @@ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 function deleteAll(){
-if(!confirm('Deseja apagar todos os jogos salvos?'))return;
+if(!confirm('Apagar todos os jogos salvos, inclusive o fechamento de 40 jogos?'))return;
+if(!batch40.clear())return;
 games={6:[],7:[],8:[]};
 persist();
 fillSelect();
