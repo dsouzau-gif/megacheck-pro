@@ -4,467 +4,1449 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mega Check Pro</title>
+
 <style>
 *{box-sizing:border-box}
-body{background:#081510;color:white;font-family:Arial;margin:0;padding:15px}
-main{max-width:850px;margin:auto}
-h1{color:#43ed91;text-align:center}
-.subtitle{text-align:center;color:#a9cbb8}
-section{background:#14281e;padding:16px;border-radius:12px;margin:15px 0}
-button,select,input{padding:12px;border-radius:8px;border:1px solid #397451;font-size:15px}
-button{background:#245b3d;color:white;cursor:pointer;margin:3px}
-button.active,button.selected{background:#42ed91;color:#092416;font-weight:bold}
-button:disabled{opacity:.5;cursor:not-allowed}
-select,input{background:#0b1c13;color:white}
-#numbers,#baseNumbers{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:15px 0}
-.num{padding:12px 0;margin:0;width:100%}
-.game{padding:12px;border-bottom:1px solid #396047}
-.hit{color:#43ed91;font-weight:bold}
-.danger{background:#a32e39}
-.base-panel{border:1px solid #397451}
-.base-panel h2{color:#43ed91}
-.base-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
-.base-controls label{display:flex;flex-direction:column;gap:7px}
-#baseQuantity{width:110px}
-#baseStatus{color:#b9e8ca;line-height:1.5}
-#baseMessage{line-height:1.5}
+
+body{
+background:#081510;
+color:white;
+font-family:Arial,sans-serif;
+margin:0;
+padding:15px;
+}
+
+main{
+max-width:850px;
+margin:auto;
+}
+
+h1{
+color:#43ed91;
+text-align:center;
+}
+
+h2{
+color:#43ed91;
+font-size:21px;
+}
+
+.subtitle{
+text-align:center;
+color:#a9cbb8;
+}
+
+section{
+background:#14281e;
+padding:16px;
+border-radius:12px;
+margin:15px 0;
+border:1px solid #28563b;
+}
+
+button,select,input{
+padding:12px;
+border-radius:8px;
+border:1px solid #397451;
+font-size:15px;
+max-width:100%;
+}
+
+button{
+background:#245b3d;
+color:white;
+cursor:pointer;
+margin:3px;
+}
+
+button:hover{
+background:#327b52;
+}
+
+button.active,
+button.selected{
+background:#42ed91;
+color:#092416;
+font-weight:bold;
+}
+
+button.fixed{
+background:#ffd43b;
+color:#171400;
+font-weight:bold;
+border-color:#ffdf72;
+}
+
+button:disabled{
+opacity:.45;
+cursor:not-allowed;
+}
+
+select,input{
+background:#0b1c13;
+color:white;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(10,1fr);
+gap:5px;
+margin:15px 0;
+}
+
+.num{
+padding:12px 0;
+margin:0;
+width:100%;
+border-radius:50%;
+aspect-ratio:1;
+font-weight:bold;
+}
+
+.game{
+padding:12px;
+border-bottom:1px solid #396047;
+line-height:1.8;
+}
+
+.hit{
+color:#43ed91;
+font-weight:bold;
+}
+
+.danger{
+background:#a32e39;
+}
+
+.primary{
+background:#42ed91;
+color:#092416;
+font-weight:bold;
+width:100%;
+margin:10px 0;
+}
+
+.gold{
+background:#ffd43b;
+color:#171400;
+font-weight:bold;
+width:100%;
+margin:10px 0;
+}
+
+.info{
+background:#0b1c13;
+padding:12px;
+border-radius:8px;
+margin:10px 0;
+line-height:1.6;
+}
+
+.yellow{
+color:#ffd43b;
+font-weight:bold;
+}
+
+.success{
+color:#43ed91;
+font-weight:bold;
+}
+
+.controls{
+display:flex;
+gap:12px;
+flex-wrap:wrap;
+align-items:end;
+}
+
+.controls label{
+display:flex;
+flex-direction:column;
+gap:7px;
+}
+
 @media(max-width:550px){
-#numbers,#baseNumbers{grid-template-columns:repeat(6,1fr)}
+.grid{
+grid-template-columns:repeat(6,1fr);
+}
+body{
+padding:8px;
+}
+section{
+padding:12px;
+}
+h1{
+font-size:26px;
+}
 }
 </style>
 </head>
+
 <body>
 <main>
+
 <h1>MEGA CHECK PRO</h1>
 <p class="subtitle">Gerenciador de jogos e bolões</p>
 
 <section>
-<h2>Montar jogos</h2>
+
+<h2>1. Montar jogos manualmente</h2>
+
 <div id="types">
-<button onclick="changeType(6,this)" class="active">6 dezenas</button>
-<button onclick="changeType(7,this)">7 dezenas</button>
-<button onclick="changeType(8,this)">8 dezenas</button>
+<button onclick="changeType(6,this)" class="active">
+6 dezenas
+</button>
+
+<button onclick="changeType(7,this)">
+7 dezenas
+</button>
+
+<button onclick="changeType(8,this)">
+8 dezenas
+</button>
 </div>
 
-<p>Escolha o jogo:</p>
-<select id="gameNumber" onchange="loadGame()"></select>
+<p>Escolha o jogo</p>
 
-<div id="numbers"></div>
+<select id="gameNumber" onchange="loadGame()">
+</select>
+
+<div id="numbers" class="grid"></div>
+
 <p id="counter"></p>
 
 <button onclick="saveGame()">Salvar jogo</button>
+
 <button onclick="randomGame()">Gerar dezenas</button>
+
 <button onclick="clearSelection()">Limpar seleção</button>
-<button onclick="generateAll()">Preencher jogos vazios</button>
+
+<button onclick="generateAll()">
+Preencher jogos vazios
+</button>
+
 </section>
 
-<section class="base-panel">
-<h2>Gerar jogos com dezenas escolhidas</h2>
-<p>Marque as dezenas-base. O gerador usará somente esses números e preencherá os jogos vazios do grupo escolhido, sem repetir jogos.</p>
-<div class="base-controls">
-<label>Dezenas por jogo
-<select id="baseType" onchange="updateBaseStatus()">
+<section>
+
+<h2>2. Bolas fixas + aleatórias</h2>
+
+<p>
+Escolha as bolas que deverão aparecer em todos
+os jogos. O programa completará as demais
+dezenas automaticamente.
+</p>
+
+<div class="controls">
+
+<label>
+Dezenas por jogo
+<select id="fixedType" onchange="updateFixed()">
 <option value="6">6 dezenas</option>
 <option value="7">7 dezenas</option>
 <option value="8">8 dezenas</option>
 </select>
 </label>
-<label>Quantidade de jogos
-<input id="baseQuantity" type="number" min="1" max="40" step="1" value="1" oninput="updateBaseStatus()">
+
+<label>
+Quantidade de jogos
+<input id="fixedQuantity"
+type="number"
+min="1"
+max="40"
+value="1"
+oninput="updateFixed()">
 </label>
+
 </div>
-<div id="baseNumbers"></div>
-<p id="baseCounter" aria-live="polite"></p>
-<button onclick="setBase(true)">Selecionar todas</button>
-<button onclick="setBase(false)">Limpar dezenas-base</button>
-<p id="baseStatus" aria-live="polite"></p>
-<button id="baseGenerate" onclick="generateFromBase()">Gerar e salvar jogos</button>
-<p id="baseMessage" role="status"></p>
-<p class="subtitle">As combinações são aleatórias. Escolher dezenas específicas não torna uma combinação mais provável no sorteio.</p>
+
+<div id="fixedNumbers" class="grid"></div>
+
+<div class="info">
+<div id="fixedCounter" class="yellow"></div>
+<div id="randomCounter"></div>
+<div id="fixedAvailable"></div>
+</div>
+
+<button onclick="clearFixed()">
+Limpar bolas fixas
+</button>
+
+<button class="gold"
+id="fixedGenerate"
+onclick="generateFixedGames()">
+GERAR JOGOS COM BOLAS FIXAS
+</button>
+
+<p id="fixedMessage" class="success"></p>
+
 </section>
 
 <section>
-<h2>Resumo do bolão</h2>
+
+<h2>3. Gerar com dezenas escolhidas</h2>
+
+<p>
+Selecione as dezenas que poderão ser utilizadas
+nas combinações.
+</p>
+
+<div class="controls">
+
+<label>
+Dezenas por jogo
+<select id="baseType" onchange="updateBase()">
+<option value="6">6 dezenas</option>
+<option value="7">7 dezenas</option>
+<option value="8">8 dezenas</option>
+</select>
+</label>
+
+<label>
+Quantidade de jogos
+<input id="baseQuantity"
+type="number"
+min="1"
+max="40"
+value="1"
+oninput="updateBase()">
+</label>
+
+</div>
+
+<div id="baseNumbers" class="grid"></div>
+
+<div class="info">
+<p id="baseCounter"></p>
+<p id="baseStatus"></p>
+</div>
+
+<button onclick="selectAllBase()">
+Selecionar todas
+</button>
+
+<button onclick="clearBase()">
+Limpar seleção
+</button>
+
+<button class="primary"
+id="baseGenerate"
+onclick="generateBaseGames()">
+GERAR JOGOS COM AS ESCOLHIDAS
+</button>
+
+<p id="baseMessage" class="success"></p>
+
+</section>
+
+<section>
+
+<h2>4. Resumo do bolão</h2>
+
 <div id="summary"></div>
-<label>Quantidade de cotas:</label>
-<input id="quotas" type="number" min="1" value="30" onchange="render()" style="width:90px">
-<p>Preço da aposta simples:</p>
-<input id="price" type="number" min="0" step="0.01" value="6" onchange="render()">
-<p id="cost"></p>
+
+<p>Quantidade de cotas</p>
+
+<input id="quotas"
+type="number"
+min="1"
+value="30"
+oninput="render()">
+
+<p>Preço da aposta simples (R$)</p>
+
+<input id="price"
+type="number"
+min="0"
+step="0.01"
+value="6"
+oninput="render()">
+
+<div class="info" id="cost"></div>
+
 </section>
 
 <section>
-<h2>Conferir resultado</h2>
-<p>Digite as seis dezenas sorteadas, separadas por espaços.</p>
-<input id="result" placeholder="01 12 23 34 45 56" style="width:100%">
-<button onclick="checkResult()">Conferir jogos</button>
+
+<h2>5. Conferir resultado</h2>
+
+<p>Digite as seis dezenas sorteadas.</p>
+
+<input id="result"
+placeholder="01 12 23 34 45 56"
+style="width:100%">
+
+<button class="primary" onclick="checkResult()">
+CONFERIR TODOS OS JOGOS
+</button>
+
 <div id="check"></div>
+
 </section>
 
 <section>
-<h2>Jogos salvos</h2>
-<button onclick="exportGames()">Exportar jogos</button>
-<button class="danger" onclick="deleteAll()">Apagar todos</button>
+
+<h2>6. Jogos salvos</h2>
+
+<button onclick="exportGames()">
+Exportar jogos
+</button>
+
+<button class="danger" onclick="deleteAll()">
+Apagar todos
+</button>
+
 <div id="saved"></div>
+
 </section>
+
+<p class="subtitle">
+Mega Check Pro — Ferramenta independente.
+As combinações são aleatórias e não garantem premiação.
+</p>
+
 </main>
 
 <script>
+
 const limits={6:40,7:20,8:5};
+
 let type=6;
 let selected=[];
+let fixedNumbers=[];
 let baseSelected=[];
-let games={6:[],7:[],8:[]};
+
+let games={
+6:[],
+7:[],
+8:[]
+};
+
+const allNumbers=Array.from(
+{length:60},
+(_,i)=>i+1
+);
+
+function el(id){
+return document.getElementById(id);
+}
 
 try{
-const stored=JSON.parse(localStorage.getItem('megacheckpro-v2'));
-if(stored && Array.isArray(stored[6]) && Array.isArray(stored[7]) && Array.isArray(stored[8])){
+
+const stored=JSON.parse(
+localStorage.getItem('megacheckpro-v2')
+);
+
+if(
+stored &&
+Array.isArray(stored[6]) &&
+Array.isArray(stored[7]) &&
+Array.isArray(stored[8])
+){
 games=stored;
 }
-}catch(e){}
+
+}catch(e){
+console.log(e);
+}
+
+function persist(){
+
+try{
+
+localStorage.setItem(
+'megacheckpro-v2',
+JSON.stringify(games)
+);
+
+return true;
+
+}catch(e){
+
+alert('Não foi possível salvar no navegador.');
+return false;
+
+}
+
+}
 
 function pad(n){
 return String(n).padStart(2,'0');
 }
 
-function persist(){
-try{
-localStorage.setItem('megacheckpro-v2',JSON.stringify(games));
-return true;
-}catch(e){
-alert('Nao foi possivel salvar no navegador.');
-return false;
-}
-}
+function money(n){
 
-function changeType(t,btn){
-type=t;
-document.querySelectorAll('#types button').forEach(b=>b.classList.remove('active'));
-btn.classList.add('active');
-fillSelect();
-loadGame();
-}
+return n.toLocaleString('pt-BR',{
+style:'currency',
+currency:'BRL'
+});
 
-function fillSelect(){
-const s=document.getElementById('gameNumber');
-const old=s.value;
-s.innerHTML='';
-for(let i=1;i<=limits[type];i++){
-const o=document.createElement('option');
-o.value=i;
-o.textContent='Jogo '+i+(games[type][i-1]?' - Salvo':'');
-s.appendChild(o);
-}
-if(Number(old)<=limits[type] && Number(old)>0){
-s.value=old;
-}
-}
-
-function drawNumbers(){
-const box=document.getElementById('numbers');
-box.innerHTML='';
-for(let n=1;n<=60;n++){
-const b=document.createElement('button');
-b.className='num'+(selected.includes(n)?' selected':'');
-b.textContent=pad(n);
-b.onclick=()=>toggleNumber(n);
-box.appendChild(b);
-}
-document.getElementById('counter').textContent=
-'Selecionadas: '+selected.length+' de '+type;
-}
-
-function toggleNumber(n){
-if(selected.includes(n)){
-selected=selected.filter(x=>x!==n);
-}else{
-if(selected.length>=type){
-alert('Limite de dezenas atingido.');
-return;
-}
-selected.push(n);
-}
-drawNumbers();
-}
-
-function loadGame(){
-const i=Number(document.getElementById('gameNumber').value)-1;
-selected=[...(games[type][i]||[])];
-drawNumbers();
-}
-
-function clearSelection(){
-selected=[];
-drawNumbers();
 }
 
 function key(a){
-return [...a].sort((a,b)=>a-b).join(',');
+
+return [...a]
+.sort((a,b)=>a-b)
+.join(',');
+
 }
 
 function duplicate(t,a,ignore=-1){
-return games[t].some((g,i)=>g && i!==ignore && key(g)===key(a));
+
+return games[t].some(
+(g,i)=>g && i!==ignore && key(g)===key(a)
+);
+
+}
+
+function changeType(t,btn){
+
+type=t;
+
+document.querySelectorAll('#types button')
+.forEach(b=>b.classList.remove('active'));
+
+btn.classList.add('active');
+
+fillSelect();
+loadGame();
+
+}
+
+function fillSelect(){
+
+const s=el('gameNumber');
+const old=s.value;
+
+s.innerHTML='';
+
+for(let i=1;i<=limits[type];i++){
+
+const o=document.createElement('option');
+
+o.value=i;
+
+o.textContent='Jogo '+i+
+(games[type][i-1]?' - Salvo':'');
+
+s.appendChild(o);
+
+}
+
+if(Number(old)>0 && Number(old)<=limits[type]){
+s.value=old;
+}
+
+}
+
+function drawGrid(id,list,callback,isFixed=false){
+
+const box=el(id);
+box.innerHTML='';
+
+for(let n=1;n<=60;n++){
+
+const b=document.createElement('button');
+
+b.type='button';
+b.className='num';
+
+if(list.includes(n)){
+b.classList.add(isFixed?'fixed':'selected');
+}
+
+b.textContent=pad(n);
+
+b.setAttribute(
+'aria-pressed',
+String(list.includes(n))
+);
+
+b.onclick=()=>callback(n);
+
+box.appendChild(b);
+
+}
+
+}
+
+function drawNumbers(){
+
+drawGrid('numbers',selected,toggleNumber);
+
+el('counter').textContent=
+'Selecionadas: '+selected.length+' de '+type;
+
+}
+
+function toggleNumber(n){
+
+if(selected.includes(n)){
+
+selected=selected.filter(x=>x!==n);
+
+}else{
+
+if(selected.length>=type){
+
+alert('Limite de dezenas atingido.');
+return;
+
+}
+
+selected.push(n);
+
+}
+
+drawNumbers();
+
+}
+
+function loadGame(){
+
+const i=Number(el('gameNumber').value)-1;
+
+selected=[...(games[type][i]||[])];
+
+drawNumbers();
+
+}
+
+function clearSelection(){
+
+selected=[];
+drawNumbers();
+
 }
 
 function saveGame(){
+
 if(selected.length!==type){
+
 alert('Selecione exatamente '+type+' dezenas.');
 return;
+
 }
-const i=Number(document.getElementById('gameNumber').value)-1;
+
+const i=Number(el('gameNumber').value)-1;
+
 if(duplicate(type,selected,i)){
-alert('Este jogo ja existe.');
+
+alert('Este jogo já existe.');
 return;
+
 }
+
 games[type][i]=[...selected].sort((a,b)=>a-b);
+
 const ok=persist();
+
 fillSelect();
 render();
-if(ok)alert('Jogo salvo!');
+
+if(ok){
+alert('Jogo salvo!');
+}
+
+}
+
+// SORTEIO SEM REPETIR DEZENAS
+
+function randomPick(pool,quantity){
+
+const a=[...pool];
+
+for(let i=0;i<quantity;i++){
+
+const j=i+Math.floor(
+Math.random()*(a.length-i)
+);
+
+[a[i],a[j]]=[a[j],a[i]];
+
+}
+
+return a.slice(0,quantity)
+.sort((a,b)=>a-b);
+
 }
 
 function generate(t,ignore=-1){
+
 let a;
+
 do{
-a=[];
-while(a.length<t){
-const n=Math.floor(Math.random()*60)+1;
-if(!a.includes(n))a.push(n);
-}
-a.sort((a,b)=>a-b);
+
+a=randomPick(allNumbers,t);
+
 }while(duplicate(t,a,ignore));
+
 return a;
+
 }
 
 function randomGame(){
-const i=Number(document.getElementById('gameNumber').value)-1;
+
+const i=Number(el('gameNumber').value)-1;
+
 selected=generate(type,i);
+
 drawNumbers();
+
 }
 
 function generateAll(){
-if(!confirm('Preencher os jogos vazios deste grupo?'))return;
+
+if(!confirm(
+'Preencher os jogos vazios deste grupo?'
+)){
+return;
+}
+
 for(let i=0;i<limits[type];i++){
+
 if(!games[type][i]){
 games[type][i]=generate(type);
 }
+
 }
+
 persist();
 fillSelect();
 loadGame();
 render();
+
 }
 
-// Novo gerador: seleção independente e combinações sem repetição.
-function drawBase(){
-const box=document.getElementById('baseNumbers');
-box.innerHTML='';
-for(let n=1;n<=60;n++){
-const b=document.createElement('button');
-b.type='button';
-b.className='num';
-b.textContent=pad(n);
-b.setAttribute('aria-label','Dezena '+pad(n));
-b.onclick=()=>{
-baseSelected=baseSelected.includes(n)?baseSelected.filter(x=>x!==n):[...baseSelected,n];
-syncBaseButtons();
-updateBaseStatus();
-};
-box.appendChild(b);
-}
-syncBaseButtons();
-}
-
-function syncBaseButtons(){
-document.querySelectorAll('#baseNumbers button').forEach((b,i)=>{
-const active=baseSelected.includes(i+1);
-b.classList.toggle('selected',active);
-b.setAttribute('aria-pressed',String(active));
-});
-document.getElementById('baseCounter').textContent='Dezenas-base selecionadas: '+baseSelected.length+' de 60';
-}
-
-function setBase(all){
-baseSelected=all?Array.from({length:60},(_,i)=>i+1):[];
-syncBaseButtons();
-updateBaseStatus();
-}
+// CALCULAR COMBINAÇÕES POSSÍVEIS
 
 function choose(n,k){
-if(k<0||k>n)return 0;
+
+if(k<0 || k>n){
+return 0;
+}
+
 k=Math.min(k,n-k);
+
 let c=1;
-for(let i=1;i<=k;i++)c=c*(n-i+1)/i;
+
+for(let i=1;i<=k;i++){
+c=c*(n-i+1)/i;
+}
+
 return Math.round(c);
+
+}
+
+function emptySlots(t){
+
+const slots=[];
+
+for(let i=0;i<limits[t];i++){
+
+if(!games[t][i]){
+slots.push(i);
+}
+
+}
+
+return slots;
+
+}
+
+// GERADOR DE COMBINAÇÕES ÚNICAS
+
+function* combinations(pool,t,start=0,partial=[]){
+
+if(partial.length===t){
+
+yield partial;
+return;
+
+}
+
+for(
+let i=start;
+i<=pool.length-(t-partial.length);
+i++
+){
+
+yield* combinations(
+pool,
+t,
+i+1,
+[...partial,pool[i]]
+);
+
+}
+
+}
+
+function createGames(t,count,pool,fixed=[]){
+
+const needed=t-fixed.length;
+
+if(needed<1 || needed>pool.length){
+return [];
+}
+
+const seen=new Set(
+games[t].filter(Boolean).map(key)
+);
+
+const list=[];
+
+function add(numbers){
+
+const game=[...fixed,...numbers]
+.sort((a,b)=>a-b);
+
+const k=key(game);
+
+if(!seen.has(k)){
+
+seen.add(k);
+list.push(game);
+
+}
+
+}
+
+for(
+let i=0;
+i<1000 && list.length<count;
+i++
+){
+
+add(randomPick(pool,needed));
+
+}
+
+if(list.length<count){
+
+for(const a of combinations(pool,needed)){
+
+add(a);
+
+if(list.length===count){
+break;
+}
+
+}
+
+}
+
+return list;
+
+}
+
+function saveGenerated(t,list){
+
+const slots=emptySlots(t);
+
+if(list.length>slots.length){
+return false;
+}
+
+list.forEach((game,i)=>{
+games[t][slots[i]]=game;
+});
+
+const ok=persist();
+
+fillSelect();
+
+if(selected.length===0){
+loadGame();
+}
+
+render();
+
+return ok;
+
+}
+
+// BOLAS FIXAS + ALEATÓRIAS
+
+function toggleFixed(n){
+
+const t=Number(el('fixedType').value);
+
+if(fixedNumbers.includes(n)){
+
+fixedNumbers=fixedNumbers.filter(x=>x!==n);
+
+}else{
+
+if(fixedNumbers.length>=t-1){
+
+alert(
+'Você pode escolher até '+
+(t-1)+' bolas fixas para este jogo.'
+);
+
+return;
+
+}
+
+fixedNumbers.push(n);
+
+}
+
+fixedNumbers.sort((a,b)=>a-b);
+
+el('fixedMessage').textContent='';
+
+updateFixed();
+
+}
+
+function clearFixed(){
+
+fixedNumbers=[];
+
+el('fixedMessage').textContent='';
+
+updateFixed();
+
+}
+
+function fixedInfo(){
+
+const t=Number(el('fixedType').value);
+
+const needed=t-fixedNumbers.length;
+
+const pool=allNumbers.filter(
+n=>!fixedNumbers.includes(n)
+);
+
+const used=games[t].filter(
+g=>g && fixedNumbers.every(n=>g.includes(n))
+).length;
+
+const possible=
+fixedNumbers.length>0 && needed>0
+? Math.max(0,choose(pool.length,needed)-used)
+:0;
+
+const slots=emptySlots(t).length;
+
+return {
+t,
+needed,
+pool,
+possible,
+slots,
+max:Math.min(slots,possible)
+};
+
+}
+
+function updateFixed(){
+
+const info=fixedInfo();
+
+drawGrid(
+'fixedNumbers',
+fixedNumbers,
+toggleFixed,
+true
+);
+
+el('fixedCounter').textContent=
+'Bolas fixas: '+
+(fixedNumbers.length
+?fixedNumbers.map(pad).join(' - ')
+:'Nenhuma selecionada');
+
+el('randomCounter').textContent=
+'Bolas aleatórias por jogo: '+
+Math.max(0,info.needed);
+
+let msg='Vagas disponíveis: '+info.slots;
+
+if(info.slots===0){
+
+msg+=' | Grupo completo.';
+
+}else if(fixedNumbers.length===0){
+
+msg+=' | Escolha pelo menos uma bola fixa.';
+
+}else if(info.needed<1){
+
+msg+=' | Retire algumas bolas fixas.';
+
+}else{
+
+msg+=' | Máximo de jogos novos: '+info.max;
+
+}
+
+el('fixedAvailable').textContent=msg;
+
+const quantity=Number(el('fixedQuantity').value);
+
+el('fixedQuantity').max=info.max||1;
+
+el('fixedGenerate').disabled=!(
+Number.isInteger(quantity) &&
+quantity>=1 &&
+quantity<=info.max
+);
+
+}
+
+function generateFixedGames(){
+
+const info=fixedInfo();
+
+const quantity=Number(el('fixedQuantity').value);
+
+if(fixedNumbers.length===0){
+
+alert('Escolha pelo menos uma bola fixa.');
+return;
+
+}
+
+if(
+!Number.isInteger(quantity) ||
+quantity<1 ||
+quantity>info.max
+){
+
+alert('Verifique a quantidade de jogos disponíveis.');
+return;
+
+}
+
+const list=createGames(
+info.t,
+quantity,
+info.pool,
+fixedNumbers
+);
+
+if(list.length!==quantity){
+
+alert('Não existem combinações suficientes.');
+return;
+
+}
+
+const ok=saveGenerated(info.t,list);
+
+el('fixedMessage').textContent=
+quantity+' jogos gerados com as bolas fixas '+
+fixedNumbers.map(pad).join(' - ')+
+(ok?' e salvos com sucesso!':
+'. Não foi possível salvar no navegador.');
+
+}
+
+// GERADOR COM DEZENAS ESCOLHIDAS
+
+function toggleBase(n){
+
+if(baseSelected.includes(n)){
+
+baseSelected=baseSelected.filter(x=>x!==n);
+
+}else{
+
+baseSelected.push(n);
+
+}
+
+baseSelected.sort((a,b)=>a-b);
+
+el('baseMessage').textContent='';
+
+updateBase();
+
+}
+
+function selectAllBase(){
+
+baseSelected=[...allNumbers];
+
+el('baseMessage').textContent='';
+
+updateBase();
+
+}
+
+function clearBase(){
+
+baseSelected=[];
+
+el('baseMessage').textContent='';
+
+updateBase();
+
 }
 
 function baseInfo(){
-const t=Number(document.getElementById('baseType').value);
-const pool=[...baseSelected].sort((a,b)=>a-b);
-const allowed=new Set(pool);
-const blocked=new Set(games[t].filter(g=>g && g.length===t && g.every(n=>allowed.has(n))).map(key));
-const empty=Array.from({length:limits[t]},(_,i)=>i).filter(i=>!games[t][i]);
-const available=choose(pool.length,t)-blocked.size;
-return {t,pool,blocked,empty,available,max:Math.max(0,Math.min(empty.length,available))};
+
+const t=Number(el('baseType').value);
+
+const used=games[t].filter(
+g=>g && g.every(n=>baseSelected.includes(n))
+).length;
+
+const possible=Math.max(
+0,
+choose(baseSelected.length,t)-used
+);
+
+const slots=emptySlots(t).length;
+
+return {
+t,
+possible,
+slots,
+max:Math.min(slots,possible)
+};
+
 }
 
-function updateBaseStatus(){
+function updateBase(){
+
+drawGrid(
+'baseNumbers',
+baseSelected,
+toggleBase
+);
+
 const info=baseInfo();
-const input=document.getElementById('baseQuantity');
-input.max=String(info.max||1);
-const count=Number(input.value);
-let msg='Vagas no grupo: '+info.empty.length+' de '+limits[info.t]+'. ';
-if(info.pool.length<info.t){
-msg+='Selecione pelo menos '+info.t+' dezenas.';
+
+el('baseCounter').textContent=
+'Dezenas selecionadas: '+
+baseSelected.length+' de 60';
+
+let msg='Vagas disponíveis: '+info.slots;
+
+if(info.slots===0){
+
+msg+=' | Grupo completo.';
+
+}else if(baseSelected.length<info.t){
+
+msg+=' | Escolha pelo menos '+info.t+' dezenas.';
+
 }else{
-msg+='Combinações inéditas possíveis: '+Math.max(0,info.available).toLocaleString('pt-BR')+'. Você pode gerar até '+info.max+' jogo(s) neste grupo.';
-}
-document.getElementById('baseStatus').textContent=msg;
-document.getElementById('baseGenerate').disabled=!(Number.isInteger(count)&&count>=1&&count<=info.max);
+
+msg+=' | Combinações inéditas: '+
+info.possible.toLocaleString('pt-BR');
+
+msg+=' | Máximo de jogos novos: '+info.max;
+
 }
 
-function randomCombination(pool,t){
-const a=[...pool];
-for(let i=0;i<t;i++){
-const j=i+Math.floor(Math.random()*(a.length-i));
-[a[i],a[j]]=[a[j],a[i]];
-}
-return a.slice(0,t).sort((x,y)=>x-y);
+el('baseStatus').textContent=msg;
+
+const count=Number(el('baseQuantity').value);
+
+el('baseQuantity').max=info.max||1;
+
+el('baseGenerate').disabled=!(
+Number.isInteger(count) &&
+count>=1 &&
+count<=info.max
+);
+
 }
 
-function* combinations(pool,t,start=0,partial=[]){
-if(partial.length===t){yield partial;return;}
-for(let i=start;i<=pool.length-(t-partial.length);i++){
-yield* combinations(pool,t,i+1,[...partial,pool[i]]);
-}
-}
+function generateBaseGames(){
 
-function buildBaseGames(pool,t,count,blocked){
-const seen=new Set(blocked);
-const list=[];
-function add(a){
-const k=key(a);
-if(!seen.has(k)){seen.add(k);list.push(a);}
-}
-for(let i=0;i<1000&&list.length<count;i++)add(randomCombination(pool,t));
-// Fallback finito quando restam poucas combinações possíveis.
-if(list.length<count){
-for(const a of combinations(pool,t)){
-add(a);
-if(list.length===count)break;
-}
-}
-return list;
-}
-
-function generateFromBase(){
 const info=baseInfo();
-const count=Number(document.getElementById('baseQuantity').value);
-if(!Number.isInteger(count)||count<1||count>info.max){
-document.getElementById('baseMessage').textContent='Verifique a seleção e a quantidade de jogos.';
+
+const count=Number(el('baseQuantity').value);
+
+if(
+!Number.isInteger(count) ||
+count<1 ||
+count>info.max
+){
+
+alert('Verifique a quantidade de jogos.');
 return;
-}
-const list=buildBaseGames(info.pool,info.t,count,info.blocked);
-if(list.length!==count){
-document.getElementById('baseMessage').textContent='Não há combinações suficientes.';
-return;
-}
-list.forEach((g,i)=>{games[info.t][info.empty[i]]=g;});
-const ok=persist();
-fillSelect();
-// Exibe o jogo recém-preenchido se não houver uma seleção manual em andamento.
-if(selected.length===0)loadGame();
-render();
-document.getElementById('baseMessage').textContent=count+' jogo(s) de '+info.t+' dezenas gerados'+(ok?' e salvos.':'. Atenção: não foi possível salvar no navegador.')+' Nenhum jogo anterior foi substituído.';
+
 }
 
-function money(n){
-return n.toLocaleString('pt-BR',{
-style:'currency',currency:'BRL'
-});
+const list=createGames(
+info.t,
+count,
+baseSelected
+);
+
+if(list.length!==count){
+
+alert('Não há combinações suficientes.');
+return;
+
 }
+
+const ok=saveGenerated(info.t,list);
+
+el('baseMessage').textContent=
+count+' jogos gerados'+
+(ok?' e salvos com sucesso!':
+'. Não foi possível salvar no navegador.');
+
+}
+
+// RESUMO E VALORES DO BOLÃO
 
 function render(){
+
 let total=0;
+let totalGames=0;
 let summary='';
 let saved='';
-const factors={6:1,7:7,8:28};
-const price=Number(document.getElementById('price').value)||0;
-const quotas=Math.max(1,Number(document.getElementById('quotas').value)||30);
+
+const factors={
+6:1,
+7:7,
+8:28
+};
+
+const price=Math.max(
+0,
+Number(el('price').value)||0
+);
+
+const quotas=Math.max(
+1,
+Math.floor(Number(el('quotas').value)||30)
+);
 
 for(const t of [6,7,8]){
+
 const count=games[t].filter(Boolean).length;
-summary+='<p>'+t+' dezenas: '+count+' de '+limits[t]+' jogos</p>';
-total+=count*factors[t]*price;
+
+const subtotal=count*factors[t]*price;
+
+total+=subtotal;
+totalGames+=count;
+
+summary+=
+'<div class="info">'+
+'<b>'+t+' dezenas</b><br>'+
+count+' de '+limits[t]+' jogos<br>'+
+'Subtotal: '+money(subtotal)+
+'</div>';
 
 saved+='<h3>'+t+' dezenas</h3>';
+
 games[t].forEach((g,i)=>{
+
 if(!g)return;
-saved+='<div class="game">Jogo '+(i+1)+': '+g.map(pad).join(' - ')+'</div>';
+
+saved+=
+'<div class="game">'+
+'<b>Jogo '+(i+1)+'</b><br>'+
+g.map(pad).join(' - ')+
+'<br>'+
+'<button onclick="deleteGame('+
+t+','+i+')">Excluir jogo</button>'+
+'</div>';
+
 });
-}
-document.getElementById('summary').innerHTML=summary;
-document.getElementById('saved').innerHTML=saved;
-document.getElementById('cost').innerHTML=
-'Total dos jogos salvos: <b>'+money(total)+'</b><br>Valor por cota: <b>'+money(total/quotas)+'</b>';
-document.getElementById('check').innerHTML='';
-updateBaseStatus();
+
 }
 
+el('summary').innerHTML=summary;
+
+el('saved').innerHTML=
+totalGames?saved:'Nenhum jogo salvo.';
+
+el('cost').innerHTML=
+'Total de jogos: <b>'+totalGames+'</b><br>'+
+'Total do bolão: <b>'+money(total)+'</b><br>'+
+'Quantidade de cotas: <b>'+quotas+'</b><br>'+
+'Valor por cota: <b class="hit">'+
+money(total/quotas)+'</b>';
+
+el('check').innerHTML='';
+
+updateFixed();
+updateBase();
+
+}
+
+// CONFERÊNCIA DOS JOGOS
+
 function checkResult(){
-const raw=document.getElementById('result').value.trim();
-const r=raw.split(/[\s,;]+/).map(Number);
-if(r.length!==6 || new Set(r).size!==6 ||
-r.some(n=>!Number.isInteger(n)||n<1||n>60)){
+
+const raw=el('result').value.trim();
+
+const r=raw.split(/[\s,;.-]+/).map(Number);
+
+if(
+r.length!==6 ||
+new Set(r).size!==6 ||
+r.some(n=>!Number.isInteger(n)||n<1||n>60)
+){
+
 alert('Digite seis dezenas diferentes de 01 a 60.');
 return;
+
 }
 
 let out='';
+
+let quadras=0;
+let quinas=0;
+let senas=0;
+
 for(const t of [6,7,8]){
+
 games[t].forEach((g,i)=>{
+
 if(!g)return;
+
 const hits=g.filter(n=>r.includes(n));
+
 const h=hits.length;
-const prize=h===6?'SENA':h===5?'QUINA':h===4?'QUADRA':'';
-out+='<div class="game">'+t+' dezenas - Jogo '+(i+1)+'<br>'+
-g.map(n=>r.includes(n)?'<span class="hit">'+pad(n)+'</span>':pad(n)).join(' - ')+
-'<br>'+h+' acertos '+prize+'</div>';
+
+const prize=
+h===6?'SENA':
+h===5?'QUINA':
+h===4?'QUADRA':'';
+
+if(h===6)senas++;
+if(h===5)quinas++;
+if(h===4)quadras++;
+
+out+=
+'<div class="game">'+
+'<b>'+t+' dezenas - Jogo '+(i+1)+'</b><br>'+
+g.map(n=>
+r.includes(n)
+?'<span class="hit">'+pad(n)+'</span>'
+:pad(n)
+).join(' - ')+
+'<br>'+
+h+' acertos '+
+'<b class="hit">'+prize+'</b>'+
+'</div>';
+
 });
+
 }
-document.getElementById('check').innerHTML=out||'Nenhum jogo salvo.';
+
+el('check').innerHTML=
+out
+?'<div class="info">'+
+'<b>Jogos por quantidade de acertos</b><br>'+
+'6 acertos: '+senas+'<br>'+
+'5 acertos: '+quinas+'<br>'+
+'4 acertos: '+quadras+
+'</div>'+out
+:'Nenhum jogo salvo.';
+
 }
+
+// EXPORTAR JOGOS EM TXT
 
 function exportGames(){
+
 let txt='MEGA CHECK PRO\n';
+
 for(const t of [6,7,8]){
+
 txt+='\n'+t+' DEZENAS\n';
+
 games[t].forEach((g,i)=>{
-if(g)txt+='Jogo '+(i+1)+': '+g.map(pad).join(' - ')+'\n';
-});
-}
-const url=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
-const a=document.createElement('a');
-a.href=url;
-a.download='mega-check-pro-jogos.txt';
-a.click();
-setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+if(g){
+
+txt+='Jogo '+(i+1)+': '+
+g.map(pad).join(' - ')+'\n';
+
 }
 
-function deleteAll(){
-if(!confirm('Deseja apagar todos os jogos salvos?'))return;
-games={6:[],7:[],8:[]};
+});
+
+}
+
+const blob=new Blob(
+[txt],
+{type:'text/plain;charset=utf-8'}
+);
+
+const url=URL.createObjectURL(blob);
+
+const a=document.createElement('a');
+
+a.href=url;
+a.download='mega-check-pro-jogos.txt';
+
+document.body.appendChild(a);
+a.click();
+a.remove();
+
+setTimeout(()=>{
+URL.revokeObjectURL(url);
+},1000);
+
+}
+
+// EXCLUIR UM JOGO
+
+function deleteGame(t,i){
+
+if(!confirm('Deseja excluir este jogo?')){
+return;
+}
+
+games[t][i]=null;
+
 persist();
 fillSelect();
 loadGame();
 render();
-document.getElementById('baseMessage').textContent='';
+
+el('fixedMessage').textContent='';
+el('baseMessage').textContent='';
+
 }
+
+// APAGAR TODOS OS JOGOS
+
+function deleteAll(){
+
+if(!confirm('Deseja apagar todos os jogos salvos?')){
+return;
+}
+
+games={
+6:[],
+7:[],
+8:[]
+};
+
+persist();
 
 fillSelect();
 loadGame();
-drawBase();
 render();
+
+el('fixedMessage').textContent='';
+el('baseMessage').textContent='';
+
+}
+
+// INICIALIZAÇÃO DO PROGRAMA
+
+fillSelect();
+loadGame();
+render();
+
 </script>
+
 </body>
 </html>
