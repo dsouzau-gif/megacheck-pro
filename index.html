@@ -1,908 +1,301 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#081510">
-<link rel="manifest" href="./mega.webmanifest">
-<link rel="icon" href="./mc-192.png">
-<title>Mega Check Pro</title>
-<style>
-*{box-sizing:border-box}
-body{background:#081510;color:white;font-family:Arial;margin:0;padding:15px}
-main{max-width:850px;margin:auto}
-h1{color:#43ed91;text-align:center}
-.subtitle{text-align:center;color:#a9cbb8}
-section{background:#14281e;padding:16px;border-radius:12px;margin:15px 0}
-button,select,input{padding:12px;border-radius:8px;border:1px solid #397451;font-size:15px}
-button{background:#245b3d;color:white;cursor:pointer;margin:3px}
-button.active,button.selected{background:#42ed91;color:#092416;font-weight:bold}
-button:disabled{opacity:.5;cursor:not-allowed}
-select,input{background:#0b1c13;color:white}
-#numbers,#baseNumbers,#fg,#pick40,#grid38{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:15px 0}
-.num{padding:12px 0;margin:0;width:100%}
-.game{padding:12px;border-bottom:1px solid #396047}
-.hit{color:#43ed91;font-weight:bold}
-.danger{background:#a32e39}
-.base-panel{border:1px solid #397451}
-.base-panel h2{color:#43ed91}
-.base-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
-.base-controls label{display:flex;flex-direction:column;gap:7px}
-#baseQuantity{width:110px}
-#baseStatus{color:#b9e8ca;line-height:1.5}
-#baseMessage{line-height:1.5}
-@media(max-width:550px){
-#numbers,#baseNumbers,#fg,#pick40,#grid38{grid-template-columns:repeat(6,1fr)}
-}
-#baseNumbers.fixed .selected,.gold{background:#ffd43b;color:#14281e;font-weight:bold;border-radius:6px}
-.gold{padding:3px}
-#baseGenerate{background:#ffd43b;color:#14281e;font-weight:bold}
-#baseMessage{color:#ffd43b}
-#stats40{line-height:1.5}#stats40 h3{color:#43ed91}#stats40 details{margin:7px 0;border:1px solid #397451;border-radius:10px;padding:9px}#stats40 summary{cursor:pointer;font-weight:bold;padding:5px}#stats40 table{width:100%;font-size:14px;text-align:left;border-collapse:collapse}#stats40 td,#stats40 th{padding:7px;border-bottom:1px solid #315940}#stats40 th{color:#a6efc2}.scroll40{overflow:auto;max-height:370px}.freq40{display:grid;grid-template-columns:repeat(auto-fit,minmax(73px,1fr));gap:6px}.freq40>div{background:#081510;padding:6px;border-radius:6px;font-size:14px}.freq40 b{color:#8fffb2}
-</style>
-</head>
-<body>
-<main>
-<h1>MEGA CHECK PRO</h1>
-<div style="text-align:center">
-<button id="installMega" class="active" hidden>Instalar aplicativo</button>
-<p class="subtitle" role="status" id="offMega">Preparando acesso offline…</p>
-<p id="helpMega" class="subtitle" hidden>Se disponível, escolha Instalar aplicativo no menu do navegador ou Adicionar à tela inicial no Chrome.</p>
-</div>
-<script>
-(()=>{
-const btn=document.getElementById('installMega'),status=document.getElementById('offMega'),help=document.getElementById('helpMega');
-let promptEvent;
-function installed(){btn.hidden=true;help.hidden=true}
-window.addEventListener('appinstalled',installed);
-if(!matchMedia('(display-mode: standalone)').matches){
- btn.hidden=false;
- window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;help.hidden=true});
- btn.onclick=async()=>{
- if(!promptEvent){help.hidden=!help.hidden;return}
- const ev=promptEvent;promptEvent=null;
- try{await ev.prompt();if((await ev.userChoice).outcome==='accepted')installed()}catch{help.hidden=false}
- };
-}
-if('serviceWorker' in navigator && location.protocol==='https:'){
- navigator.serviceWorker.register('./mega-sw.js',{scope:'./'}).then(reg=>{
- const worker=reg.installing;
- if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='redundant'&&!reg.active)status.textContent='Falha no acesso offline. Confira os arquivos publicados.'});
- return navigator.serviceWorker.ready;
- }).then(reg=>{status.textContent=reg.scope===new URL('./',location.href).href?'Pronto para uso offline':'Abra novamente o aplicativo para ativar o acesso offline.'}).catch(()=>status.textContent='Acesso offline indisponível. Confira os arquivos no GitHub.');
-}else status.textContent='Abra o site publicado pelo GitHub para ativar o acesso offline.';
-})();
-</script>
 
-<p class="subtitle">Gerenciador de jogos e bolões</p>
+<section id="ineditos">
+  <h2>Gerador de jogos inéditos · v4.0</h2>
 
-<section>
-<h2>Grupos do bolão · v3.8</h2>
-<div id="groups">
-<button class="active" onclick="groupTab(6,this)">40 jogos de 6 dezenas</button>
-<button onclick="groupTab(7,this)">20 jogos de 7 dezenas</button>
-<button onclick="groupTab(8,this)">5 jogos de 8 dezenas</button>
-</div>
-<p id="totals38"></p>
-<a style="color:#43ed91" href="#manual" onclick="changeType(active38,document.getElementById('types').children[active38-6])">Montar ou editar jogo manualmente</a>
+  <p>Importe o histórico da Mega-Sena.</p>
+  <input type="file" id="historico40" accept=".csv,.txt">
+
+  <p id="status40novo">Aguardando histórico.</p>
+
+  <label>Dezenas por jogo:</label>
+  <select id="tipo40novo">
+    <option value="6">6 dezenas</option>
+    <option value="7" selected>7 dezenas</option>
+    <option value="8">8 dezenas</option>
+  </select>
+
+  <label>Quantidade:</label>
+  <input type="number" id="quant40novo"
+         value="20" min="1" max="100">
+
+  <button class="active" id="gerar40novo">
+    Gerar jogos inéditos
+  </button>
+
+  <button id="salvar40novo">
+    Salvar no bolão
+  </button>
+
+  <button id="exportar40novo">
+    Exportar jogos
+  </button>
+
+  <p id="prob40novo"></p>
+  <div id="lista40novo"></div>
+
+  <p>O histórico não aumenta a probabilidade
+     individual de uma combinação ser sorteada.</p>
 </section>
-<section id="extra38" hidden>
-<h2 id="title38"></h2>
-<p>Marque as dezenas permitidas ou selecione todas. Os jogos já salvos serão mantidos.</p>
-<div id="grid38"></div>
-<button onclick="pools38[active38]=new Set(seq);draw38()">Marcar todas</button>
-<button onclick="pools38[active38].clear();draw38()">Limpar seleção</button>
-<p id="count38"></p>
-<button class="active" id="make38" onclick="fill38()"></button>
-<p id="status38" role="status"></p>
-<a href="#summary" style="color:#43ed91">Ver resumo do bolão</a>
-<div id="games38"></div>
-</section>
-<section class="base-panel" id="six38">
-<h2>40 jogos só com minhas dezenas</h2>
-<p>Marque de 9 a 60 dezenas. Cada jogo terá 6 delas, sem fixas.</p>
-<div id="pick40"></div>
-<button id="all40">Marcar todas</button><button id="clear40">Limpar seleção</button>
-<p id="counter40" aria-live="polite"></p>
-<button id="run40" class="active">Gerar 40 jogos</button>
-<p id="notice40" role="status"></p>
-<a style="color:#43ed91" href="#summary">Ver resumo do bolão</a>
-<div id="result40" hidden>
-<button id="download40">Baixar os 40 jogos em TXT</button>
-<div id="stats40"></div><div id="list40"></div>
-</div>
-<p>O resumo inclui o último fechamento e os demais jogos salvos, sem contar jogos idênticos duas vezes. Baixe uma cópia antes de gerar outro. A distribuição não garante prêmio.</p>
-</section>
+
 <script>
-const batch40={rows:[],onChange:null};
 (function(){
-const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),key=a=>a.join(',');
-const chosen=new Set(), buttons=[], storageKey='megacheck-40-escolhidas-v35';
-let rows=[];
-function randomCombination(pool,t){
-const a=[...pool];
-for(let i=0;i<t;i++){
-const j=i+Math.floor(Math.random()*(a.length-i));
-[a[i],a[j]]=[a[j],a[i]];
-}
-return a.slice(0,t).sort((x,y)=>x-y);
+
+const $ = id => document.getElementById(id);
+
+let historico = new Set();
+let novos = [];
+let baseValida = false;
+
+function chave(a){
+  return [...a].sort((a,b)=>a-b).join(",");
 }
 
-function* combinations(pool,t,start=0,partial=[]){
-if(partial.length===t){yield partial;return;}
-for(let i=start;i<=pool.length-(t-partial.length);i++){
-yield* combinations(pool,t,i+1,[...partial,pool[i]]);
-}
+function combinacoes6(a){
+  const lista = [];
+
+  function montar(inicio, parcial){
+    if(parcial.length === 6){
+      lista.push(chave(parcial));
+      return;
+    }
+
+    for(let i=inicio;i<=a.length-(6-parcial.length);i++){
+      montar(i+1,[...parcial,a[i]]);
+    }
+  }
+
+  montar(0,[]);
+  return lista;
 }
 
-function buildBaseGames(pool,t,count,blocked,fixed=[]){
-const seen=new Set(blocked);
-const list=[];
-function add(a){
-a=[...fixed,...a].sort((x,y)=>x-y);
-const k=key(a);
-if(!seen.has(k)){seen.add(k);list.push(a);}
-}
-for(let i=0;i<1000&&list.length<count;i++)add(randomCombination(pool,t));
-// Fallback finito quando restam poucas combinações possíveis.
-if(list.length<count){
-for(const a of combinations(pool,t)){
-add(a);
-if(list.length===count)break;
-}
-}
-return list;
+function existentes(){
+  const usadas = new Set();
+
+  for(const t of [6,7,8]){
+    for(const item of tickets(t)){
+      combinacoes6(item.g).forEach(k=>usadas.add(k));
+    }
+  }
+
+  return usadas;
 }
 
-function balanced40(d){
-const list=buildBaseGames(d.pool,d.k,40,new Set(),[]);
-const keys=new Set(list.map(key));
-const freq=new Map(d.pool.map(n=>[n,list.filter(g=>g.includes(n)).length]));
-for(;;){
-const order=[...d.pool].sort((a,b)=>freq.get(a)-freq.get(b));
-const lo=order[0],hi=order[order.length-1];
-if(freq.get(hi)-freq.get(lo)<=1)return list;
-for(const g of list){
-if(!g.includes(hi)||g.includes(lo))continue;
-const candidate=g.map(n=>n===hi?lo:n).sort((a,b)=>a-b);
-if(keys.has(key(candidate)))continue;
-keys.delete(key(g));keys.add(key(candidate));
-g.splice(0,6,...candidate);
-freq.set(hi,freq.get(hi)-1);freq.set(lo,freq.get(lo)+1);
-break;
-}
-}
-}
+$("historico40").onchange = async function(){
 
-function valid(a){
-return Array.isArray(a)&&a.length===40&&a.every(g=>Array.isArray(g)&&g.length===6&&new Set(g).size===6&&g.every(n=>chosen.has(n)))&&new Set(a.map(key)).size===40;
-}
-function update(){
-buttons.forEach((b,i)=>{let on=chosen.has(i+1);b.className=on?'num selected':'num';b.setAttribute('aria-pressed',String(on))});
-$('counter40').textContent=chosen.size+' marcadas • '+[...chosen].sort((a,b)=>a-b).map(pad).join(' ');
-$('notice40').textContent=chosen.size<9?'Faltam '+(9-chosen.size)+' para gerar 40 jogos diferentes.':'Seleção pronta.';
-$('result40').hidden=true;
-}
-function analyze40(games40){
-const hist=[
-[10,27,40,46,49,58],[2,10,34,37,43,50],[3,4,29,36,45,55],[14,32,33,36,41,52],
-[20,30,36,38,47,53],[1,5,11,16,20,56],[2,18,31,42,51,56],[5,11,22,24,51,53],
-[3,6,10,17,34,37],[5,10,12,18,25,33],[3,35,38,40,57,58],[17,20,22,35,41,42],
-[12,15,23,32,33,46],[4,5,10,34,58,59],[21,24,33,41,48,56],[1,17,19,29,50,57],[9,13,21,32,33,59]];
-const nums=Array.from({length:60},(_,i)=>i+1),never=nums.filter(n=>!hist.some(h=>h.includes(n)));
-const freq=nums.map(n=>games40.filter(g=>g.includes(n)).length),peak=Math.max(...freq);
-const pairs=new Map(),triples=new Map();
-function add(map,a,i){
-const k=a.map(pad).join('–');
-if(!map.has(k))map.set(k,[]);
-map.get(k).push(pad(i+1));
-}
-const info=games40.map((raw,i)=>{
-const g=[...raw].sort((a,b)=>a-b);
-for(let a=0;a<6;a++)for(let b=a+1;b<6;b++){
-add(pairs,[g[a],g[b]],i);
-for(let c=b+1;c<6;c++)add(triples,[g[a],g[b],g[c]],i);
-}
-const ev=g.filter(n=>n%2===0).length,sum=g.reduce((a,b)=>a+b,0);
-const adj=g.filter(n=>g.includes(n+1)).map(n=>pad(n)+'–'+pad(n+1));
-const hits=hist.map(h=>g.filter(n=>h.includes(n))),best=Math.max(...hits.map(a=>a.length));
-return {g,ev,sum,adj,hits,best,unused:g.filter(n=>never.includes(n))};
-});
-const sums=info.map(x=>x.sum),mean=(sums.reduce((a,b)=>a+b,0)/40).toLocaleString('pt-BR',{maximumFractionDigits:2});
-const fold=(title,body)=>'<details><summary>'+title+'</summary>'+body+'</details>';
-const table=(head,data)=>'<div class="scroll40"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+data.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-function combos(map,label){
-const a=[...map].filter(x=>x[1].length>1).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0]));
-return fold(label+' repetidas ('+a.length+')',a.length?table(['Dezenas','Vezes','Jogos'],a.map(([k,v])=>[k,v.length,v.join(', ')])):'Nenhuma repetição.');
-}
-const summary=hist.map((h,j)=>{
-const counts=info.map(x=>x.hits[j].length),m=Math.max(...counts);
-return [2009+j,h.map(pad).join(' '),m,counts.map((n,i)=>n===m?pad(i+1):'').filter(Boolean).join(', ')];
-});
-$('stats40').innerHTML='<h3>Análise dos 40 jogos</h3><p><b>'+freq.filter(Boolean).length+' dezenas usadas</b> em 240 posições · '+info.filter(x=>x.adj.length).length+' jogos com consecutivas.</p>'+
-'<p>Somas de '+Math.min(...sums)+' a '+Math.max(...sums)+' · Média '+mean+'</p>'+
-'<p>Mais frequentes ('+peak+' vezes): '+nums.filter(n=>freq[n-1]===peak).map(pad).join(' · ')+'</p>'+
-fold('Frequência das 60 dezenas','<div class="freq40">'+nums.map(n=>'<div><b>'+pad(n)+'</b> '+freq[n-1]+'×<div style="background:#42ed91;height:4px;width:'+100*freq[n-1]/peak+'%"></div></div>').join('')+'</div>')+
-fold('Pares, ímpares e somas',table(['Pares','Ímpares','Jogos'],[0,1,2,3,4,5,6].map(n=>[n,6-n,info.filter(x=>x.ev===n).length]))+table(['Soma','Jogos'],[...new Set(sums)].sort((a,b)=>a-b).map(n=>[n,sums.filter(v=>v===n).length])))+
-combos(pairs,'Duplas')+combos(triples,'Trincas')+
-'<p>Dezenas que nunca saíram na Mega da Virada entre 2009 e 2025: '+never.map(pad).join(' · ')+'. Aparecem em '+info.filter(x=>x.unused.length).length+' dos seus jogos.</p>'+
-fold('Comparar com as 17 edições',table(['Ano','Sorteio','Máx. de acertos','Jogos com esse máximo'],summary))+
-fold('Detalhes dos 40 jogos',info.map((x,i)=>fold('Jogo '+pad(i+1)+' · '+x.g.map(pad).join(' '),'<p>'+x.ev+' pares e '+(6-x.ev)+' ímpares · Soma '+x.sum+'<br>Consecutivas: '+(x.adj.join(', ')||'nenhuma')+'<br>Inéditas: '+(x.unused.map(pad).join(' ')||'nenhuma')+'</p>'+table(['Edição','Acertos','Em comum'],x.hits.map((h,j)=>[2009+j,h.length,h.map(pad).join(' ')||'—'])))).join(''))+
-'<p class="subtitle">Histórico fixo de 2009 a 2025. A comparação não prevê resultados. <a style="color:#91edbf" href="https://www.somatematica.com.br/megaVirada.php" target="_blank" rel="noopener">Ver sorteios</a></p>';
-return {freq,never,info,pairs,triples};
-}
+  baseValida = false;
+  historico.clear();
+  novos = [];
+  $("lista40novo").textContent = "";
+  $("prob40novo").textContent = "";
 
-function display(msg){
-$('notice40').textContent=msg;
-$('list40').innerHTML=rows.map((g,i)=>'<div class="game">Jogo '+pad(i+1)+' — '+g.map(pad).join(' · ')+'</div>').join('');
-$('result40').hidden=false;
-batch40.rows=rows;
-if(batch40.onChange)batch40.onChange();
-analyze40(rows);
-}
-for(let n=1;n<=60;n++){
-const b=document.createElement('button');b.textContent=pad(n);
-b.onclick=()=>{if(chosen.has(n))chosen.delete(n);else chosen.add(n);update()};
-buttons.push(b);$('pick40').appendChild(b);
-}
-$('all40').onclick=()=>{buttons.forEach((b,i)=>chosen.add(i+1));update()};
-$('clear40').onclick=()=>{chosen.clear();update()};
-$('run40').onclick=()=>{
-if(chosen.size<9){update();return}
-if(rows.length&&!confirm('Substituir o último fechamento de 40 jogos no bolão? Os jogos manuais serão mantidos.'))return;
-rows=balanced40({pool:[...chosen],k:6});
-if(!valid(rows)){ $('notice40').textContent='Erro ao conferir os jogos. Gere de novo.';return }
-let msg='40 jogos gerados e guardados neste navegador.';
-try{localStorage.setItem(storageKey,JSON.stringify(rows))}catch(e){msg='40 jogos gerados. Baixe o TXT para guardar, pois o navegador bloqueou o salvamento.'}
-display(msg);
+  const arquivo = this.files[0];
+  if(!arquivo) return;
+
+  const texto = await arquivo.text();
+  const linhas = texto.trim().split(/\r?\n/);
+  const mapa = new Map();
+
+  try{
+    for(const linha of linhas.slice(1)){
+
+      if(!linha.trim()) continue;
+
+      const campos = linha.split(";");
+
+      const concurso = Number(campos[0]);
+
+      const dezenas = campos.slice(2)
+        .join(" ")
+        .trim()
+        .split(/\s+/)
+        .map(Number);
+
+      if(!Number.isInteger(concurso) ||
+         concurso < 1 ||
+         dezenas.length !== 6 ||
+         new Set(dezenas).size !== 6 ||
+         dezenas.some(n =>
+           !Number.isInteger(n) || n<1 || n>60)){
+        throw new Error("Linha inválida no CSV.");
+      }
+
+      const k = chave(dezenas);
+
+      if(mapa.has(concurso) &&
+         mapa.get(concurso)!==k){
+        throw new Error("Concursos conflitantes.");
+      }
+
+      mapa.set(concurso,k);
+    }
+
+    const ultimo = Math.max(...mapa.keys());
+
+    if(mapa.size !== ultimo || ultimo < 3099){
+      throw new Error("Histórico incompleto.");
+    }
+
+    historico = new Set(mapa.values());
+    baseValida = true;
+
+    $("status40novo").textContent =
+      mapa.size + " concursos carregados. Último: " + ultimo;
+
+  }catch(erro){
+    $("status40novo").textContent = erro.message;
+  }
 };
-$('download40').onclick=()=>{
-const a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob([$('list40').innerText],{type:'text/plain;charset=utf-8'}));
-a.download='meus-40-jogos.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+
+$("gerar40novo").onclick = function(){
+
+  novos = [];
+  $("lista40novo").textContent = "";
+  $("prob40novo").textContent = "";
+
+  if(!baseValida){
+    alert("Importe o histórico completo primeiro.");
+    return;
+  }
+
+  const t = Number($("tipo40novo").value);
+  const qtd = Number($("quant40novo").value);
+
+  if(!Number.isInteger(qtd) || qtd<1 || qtd>100){
+    alert("Escolha entre 1 e 100 jogos.");
+    return;
+  }
+
+  const usadas = existentes();
+
+  for(let tentativa=0;
+      tentativa<20000 && novos.length<qtd;
+      tentativa++){
+
+    const numeros = new Set();
+
+    while(numeros.size<t){
+      numeros.add(Math.floor(Math.random()*60)+1);
+    }
+
+    const jogo = [...numeros].sort((a,b)=>a-b);
+    const chaves = combinacoes6(jogo);
+
+    if(chaves.some(k =>
+      historico.has(k) || usadas.has(k))){
+      continue;
+    }
+
+    chaves.forEach(k=>usadas.add(k));
+    novos.push(jogo);
+  }
+
+  if(novos.length !== qtd){
+    novos = [];
+    alert("Tente gerar uma quantidade menor.");
+    return;
+  }
+
+  novos.forEach((jogo,i)=>{
+
+    const div = document.createElement("div");
+    div.className = "game";
+
+    div.textContent =
+      "Jogo "+(i+1)+": "+
+      jogo.map(n=>String(n).padStart(2,"0"))
+      .join(" - ")+" | INÉDITO NA BASE";
+
+    $("lista40novo").appendChild(div);
+  });
+
+  const total = novos.reduce(
+    (s,j)=>s+combinacoes6(j).length,0
+  );
+
+  const probabilidade = 50063860/total;
+
+  $("prob40novo").textContent =
+    total+" combinações distintas. Chance de Sena: 1 em "+
+    Math.round(probabilidade).toLocaleString("pt-BR");
+
 };
-try{
-const old=JSON.parse(localStorage.getItem(storageKey));
-if(Array.isArray(old)){
-old.flat().forEach(n=>{if(Number.isInteger(n)&&n>=1&&n<=60)chosen.add(n)});
-if(valid(old))rows=old;else chosen.clear();
-}
-}catch(e){chosen.clear()}
-batch40.clear=()=>{
-try{localStorage.removeItem(storageKey)}catch(e){alert('Não foi possível remover o fechamento salvo.');return false}
-rows=[];batch40.rows=[];chosen.clear();update();return true;
+
+$("salvar40novo").onclick = function(){
+
+  if(!baseValida || !novos.length){
+    alert("Gere os jogos primeiro.");
+    return;
+  }
+
+  const t = novos[0].length;
+  const vagas = [];
+
+  for(let i=0;i<limits[t];i++){
+    if(!games[t][i]) vagas.push(i);
+  }
+
+  if(vagas.length<novos.length){
+    alert("Não há vagas suficientes no bolão.");
+    return;
+  }
+
+  const usadas = existentes();
+
+  for(const jogo of novos){
+    const chaves = combinacoes6(jogo);
+
+    if(chaves.some(k =>
+      usadas.has(k) || historico.has(k))){
+      alert("Gere uma nova lista.");
+      return;
+    }
+
+    chaves.forEach(k=>usadas.add(k));
+  }
+
+  const anterior = games[t].slice();
+
+  novos.forEach((jogo,i)=>{
+    games[t][vagas[i]]=jogo;
+  });
+
+  if(!persist()){
+    games[t]=anterior;
+    return;
+  }
+
+  fillSelect();
+  loadGame();
+  render();
+
+  alert("Jogos salvos no bolão!");
+
 };
-update();if(rows.length)display('Último fechamento salvo neste navegador.');
+
+$("exportar40novo").onclick = function(){
+
+  if(!novos.length){
+    alert("Gere os jogos primeiro.");
+    return;
+  }
+
+  const texto = novos.map((jogo,i)=>
+    "Jogo "+(i+1)+": "+
+    jogo.map(n=>String(n).padStart(2,"0"))
+    .join(" - ")
+  ).join("\n");
+
+  const url = URL.createObjectURL(
+    new Blob([texto],{type:"text/plain"})
+  );
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "MegaCheck-Jogos-Ineditos.txt";
+  a.click();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
 })();
 </script>
-<details><summary>Outros geradores</summary><section class="base-panel">
-<h2 style="color:#ffd43b">Outros fechamentos</h2>
-<label>Dezenas por jogo <select id="ft" onchange="if(this.value!=='6' && byId('fm').value==='forty')byId('fm').value='all';refreshF()"><option>6</option><option>7</option><option>8</option></select></label>
-<p>Marque as dezenas que podem entrar nos jogos. Nenhuma é fixa. Para 40 jogos diferentes, escolha de 9 a 60 dezenas.</p>
-<div id="fg"></div>
-<button onclick="restF()">Selecionar todas</button>
-<button onclick="F.clear();V.clear();refreshF()">Limpar marcações</button>
-<p id="fsel"></p>
-<label>Esquema <select id="fm" onchange="refreshF()"><option value="forty">40 jogos de 6 com as escolhidas</option><option value="all">Completo</option><option value="part">Parcial</option></select></label>
-<label id="fqWrap" hidden>Jogos <input id="fq" type="number" min="1" value="5" style="width:95px" oninput="refreshF()"></label>
-<p id="fstat" aria-live="polite"></p>
-<button id="goF" class="active" onclick="showF(0)">Gerar fechamento</button>
-<p id="fmsg" role="status"></p>
-<div id="fout" hidden>
-<div id="flist"></div>
-<button id="fp" onclick="showF(pageF-1)">Anterior</button>
-<button id="fn" onclick="showF(pageF+1)">Próxima</button>
-<button onclick="saveF()">Salvar página</button>
-<button onclick="exportF()">Exportar página TXT</button>
-</div>
-<p class="subtitle">O completo contém todas as combinações possíveis da seleção. O parcial seleciona uma parte delas. Nenhum garante prêmio.</p>
-</section>
-<section class="base-panel">
-<h2>Bolas fixas e dezenas-base</h2>
-<label>Modo de geração
-<select id="mode" onchange="switchMode()" style="width:100%;margin:8px 0">
-<option value="fixed">Bolas fixas + aleatórias</option>
-<option value="base">Usar somente as dezenas-base</option>
-</select></label>
-<p id="hint"></p>
-<div class="base-controls">
-<label>Dezenas por jogo
-<select id="baseType" onchange="updateBaseStatus()">
-<option value="6">6 dezenas</option>
-<option value="7">7 dezenas</option>
-<option value="8">8 dezenas</option>
-</select>
-</label>
-<label>Quantidade de jogos
-<input id="baseQuantity" type="number" min="1" max="40" step="1" value="1" oninput="updateBaseStatus()">
-</label>
-</div>
-<div id="baseNumbers"></div>
-<p id="baseCounter" aria-live="polite"></p>
-<button id="allBase" onclick="setBase(true)">Selecionar todas</button>
-<button onclick="setBase(false)">Limpar seleção do gerador</button>
-<p id="baseStatus" aria-live="polite"></p>
-<button id="baseGenerate" onclick="generateFromBase()">Gerar prévia</button>
-<div id="preview"></div><button hidden id="saveList" onclick="saveListNow()">Salvar prévia</button>
-<p id="baseMessage" role="status"></p>
-<p class="subtitle">As combinações são aleatórias. Escolher dezenas específicas não torna uma combinação mais provável no sorteio.</p>
-</section>
-
-
-
-</details><section id="manual">
-<h2>Montar jogos</h2>
-<div id="types">
-<button onclick="changeType(6,this)" class="active">6 dezenas</button>
-<button onclick="changeType(7,this)">7 dezenas</button>
-<button onclick="changeType(8,this)">8 dezenas</button>
-</div>
-
-<p>Escolha o jogo:</p>
-<select id="gameNumber" onchange="loadGame()"></select>
-
-<div id="numbers"></div>
-<p id="counter"></p>
-
-<button onclick="saveGame()">Salvar jogo</button>
-<button onclick="randomGame()">Gerar dezenas</button>
-<button onclick="clearSelection()">Limpar seleção</button>
-<button onclick="generateAll()">Preencher jogos vazios</button>
-</section><section>
-<h2>Resumo do bolão</h2>
-<div id="summary"></div>
-<label>Quantidade de cotas:</label>
-<input id="quotas" type="number" min="1" value="30" onchange="render()" style="width:90px">
-<p>Preço da aposta simples:</p>
-<input id="price" type="number" min="0" step="0.01" value="6" onchange="render()">
-<p id="cost"></p>
-</section>
-
-<section>
-<h2>Conferir resultado</h2>
-<p>Digite as seis dezenas sorteadas, separadas por espaços.</p>
-<input id="result" placeholder="01 12 23 34 45 56" style="width:100%">
-<button onclick="checkResult()">Conferir jogos</button>
-<div id="check"></div>
-</section>
-
-<section>
-<h2>Jogos salvos</h2>
-<button onclick="exportGames()">Exportar jogos</button>
-<button class="danger" onclick="deleteAll()">Apagar todos</button>
-<div id="saved"></div>
-</section>
-</main>
-
-<script>
-const limits={6:40,7:20,8:5};
-let type=6;
-let selected=[];
-let baseSelected=[],fixedNumbers=[];
-const fixedMode=()=>document.getElementById('mode').value==='fixed';
-function switchMode(){
-document.getElementById('baseNumbers').classList.toggle('fixed',fixedMode());
-document.getElementById('allBase').hidden=fixedMode();
-document.getElementById('hint').textContent=fixedMode()?'Marque as bolas que devem aparecer em todos os novos jogos. O programa completa cada jogo com outras dezenas de 01 a 60.':'Marque todas as dezenas permitidas. Cada jogo usará apenas números dessa seleção.';
-syncBaseButtons();
-updateBaseStatus();
-}
-let games={6:[],7:[],8:[]};
-
-try{
-const stored=JSON.parse(localStorage.getItem('megacheckpro-v2'));
-if(stored && Array.isArray(stored[6]) && Array.isArray(stored[7]) && Array.isArray(stored[8])){
-games=stored;
-}
-}catch(e){}
-
-function pad(n){
-return String(n).padStart(2,'0');
-}
-
-function persist(){
-try{
-localStorage.setItem('megacheckpro-v2',JSON.stringify(games));
-return true;
-}catch(e){
-alert('Nao foi possivel salvar no navegador.');
-return false;
-}
-}
-
-function changeType(t,btn){
-type=t;
-document.querySelectorAll('#types button').forEach(b=>b.classList.remove('active'));
-btn.classList.add('active');
-fillSelect();
-loadGame();
-}
-
-function fillSelect(){
-const s=document.getElementById('gameNumber');
-const old=s.value;
-s.innerHTML='';
-for(let i=1;i<=limits[type];i++){
-const o=document.createElement('option');
-o.value=i;
-o.textContent='Jogo '+i+(games[type][i-1]?' - Salvo':'');
-s.appendChild(o);
-}
-if(Number(old)<=limits[type] && Number(old)>0){
-s.value=old;
-}
-}
-
-function drawNumbers(){
-const box=document.getElementById('numbers');
-box.innerHTML='';
-for(let n=1;n<=60;n++){
-const b=document.createElement('button');
-b.className='num'+(selected.includes(n)?' selected':'');
-b.textContent=pad(n);
-b.onclick=()=>toggleNumber(n);
-box.appendChild(b);
-}
-document.getElementById('counter').textContent=
-'Selecionadas: '+selected.length+' de '+type;
-}
-
-function toggleNumber(n){
-if(selected.includes(n)){
-selected=selected.filter(x=>x!==n);
-}else{
-if(selected.length>=type){
-alert('Limite de dezenas atingido.');
-return;
-}
-selected.push(n);
-}
-drawNumbers();
-}
-
-function loadGame(){
-const i=Number(document.getElementById('gameNumber').value)-1;
-selected=[...(games[type][i]||[])];
-drawNumbers();
-}
-
-function clearSelection(){
-selected=[];
-drawNumbers();
-}
-
-function key(a){
-return [...a].sort((a,b)=>a-b).join(',');
-}
-
-function duplicate(t,a,ignore=-1){
-return games[t].some((g,i)=>g && i!==ignore && key(g)===key(a));
-}
-
-function saveGame(){
-if(selected.length!==type){
-alert('Selecione exatamente '+type+' dezenas.');
-return;
-}
-const i=Number(document.getElementById('gameNumber').value)-1;
-if(duplicate(type,selected,i)){
-alert('Este jogo ja existe.');
-return;
-}
-games[type][i]=[...selected].sort((a,b)=>a-b);
-const ok=persist();
-fillSelect();
-render();
-if(ok)alert('Jogo salvo!');
-}
-
-function generate(t,ignore=-1){
-let a;
-do{
-a=[];
-while(a.length<t){
-const n=Math.floor(Math.random()*60)+1;
-if(!a.includes(n))a.push(n);
-}
-a.sort((a,b)=>a-b);
-}while(duplicate(t,a,ignore));
-return a;
-}
-
-function randomGame(){
-const i=Number(document.getElementById('gameNumber').value)-1;
-selected=generate(type,i);
-drawNumbers();
-}
-
-function generateAll(){
-if(!confirm('Preencher os jogos vazios deste grupo?'))return;
-for(let i=0;i<limits[type];i++){
-if(!games[type][i]){
-games[type][i]=generate(type);
-}
-}
-persist();
-fillSelect();
-loadGame();
-render();
-}
-
-// Novo gerador: seleção independente e combinações sem repetição.
-function drawBase(){
-const box=document.getElementById('baseNumbers');
-box.innerHTML='';
-for(let n=1;n<=60;n++){
-const b=document.createElement('button');
-b.type='button';
-b.className='num';
-b.textContent=pad(n);
-b.setAttribute('aria-label','Dezena '+pad(n));
-b.onclick=()=>{
-if(fixedMode()){
-if(fixedNumbers.includes(n))fixedNumbers=fixedNumbers.filter(x=>x!==n);
-else if(fixedNumbers.length>=Number(document.getElementById('baseType').value)-1){
-document.getElementById('baseMessage').textContent='Deixe pelo menos uma vaga para uma bola aleatória.';
-return;
-}else fixedNumbers.push(n);
-}else baseSelected=baseSelected.includes(n)?baseSelected.filter(x=>x!==n):[...baseSelected,n];
-syncBaseButtons();
-updateBaseStatus();
-};
-box.appendChild(b);
-}
-syncBaseButtons();
-}
-
-function syncBaseButtons(){
-document.querySelectorAll('#baseNumbers button').forEach((b,i)=>{
-const active=(fixedMode()?fixedNumbers:baseSelected).includes(i+1);
-b.classList.toggle('selected',active);
-b.setAttribute('aria-pressed',String(active));
-});
-document.getElementById('baseCounter').textContent='Dezenas-base selecionadas: '+baseSelected.length+' de 60';
-}
-
-function setBase(all){
-if(fixedMode())fixedNumbers=[];else baseSelected=all?Array.from({length:60},(_,i)=>i+1):[];
-syncBaseButtons();
-updateBaseStatus();
-}
-
-function choose(n,k){
-if(k<0||k>n)return 0;
-k=Math.min(k,n-k);
-let c=1;
-for(let i=1;i<=k;i++)c=c*(n-i+1)/i;
-return Math.round(c);
-}
-
-function baseInfo(){
-const t=Number(document.getElementById('baseType').value);
-const fixed=fixedMode()?fixedNumbers:[];
-const pool=fixedMode()?Array.from({length:60},(_,i)=>i+1).filter(n=>!fixed.includes(n)):[...baseSelected].sort((a,b)=>a-b);
-const allowed=new Set(pool);
-const blocked=new Set(games[t].filter(g=>g && g.length===t && fixed.every(n=>g.includes(n)) && g.every(n=>allowed.has(n)||fixed.includes(n))).map(key));
-const empty=Array.from({length:limits[t]},(_,i)=>i).filter(i=>!games[t][i]);
-const available=fixedMode()&&(!fixed.length||fixed.length>=t)?0:choose(pool.length,t-fixed.length)-blocked.size;
-return {t,fixed,pool,blocked,empty,available,max:Math.max(0,Math.min(empty.length,available))};
-}
-
-let pending=[];
-const byId=id=>document.getElementById(id);
-function updateBaseStatus(){
-pending=[];
-byId('preview').innerHTML='';
-byId('saveList').hidden=true;
-byId('baseMessage').textContent='';
-const i=baseInfo();
-byId('baseQuantity').max=limits[i.t];
-byId('baseCounter').textContent=fixedMode()?'Fixas: '+(i.fixed.map(pad).join(' · ')||'nenhuma')+' | Aleatórias por jogo: '+Math.max(0,i.t-i.fixed.length):'Dezenas-base: '+baseSelected.length;
-byId('baseStatus').textContent=i.empty.length?'Vagas para salvar: '+i.empty.length+'.':'Grupo cheio. Você pode gerar uma prévia. Para salvar, libere vagas em Jogos salvos.';
-}
-function randomCombination(pool,t){
-const a=[...pool];
-for(let i=0;i<t;i++){
-const j=i+Math.floor(Math.random()*(a.length-i));
-[a[i],a[j]]=[a[j],a[i]];
-}
-return a.slice(0,t).sort((x,y)=>x-y);
-}
-
-function* combinations(pool,t,start=0,partial=[]){
-if(partial.length===t){yield partial;return;}
-for(let i=start;i<=pool.length-(t-partial.length);i++){
-yield* combinations(pool,t,i+1,[...partial,pool[i]]);
-}
-}
-
-function buildBaseGames(pool,t,count,blocked,fixed=[]){
-const seen=new Set(blocked);
-const list=[];
-function add(a){
-a=[...fixed,...a].sort((x,y)=>x-y);
-const k=key(a);
-if(!seen.has(k)){seen.add(k);list.push(a);}
-}
-for(let i=0;i<1000&&list.length<count;i++)add(randomCombination(pool,t));
-// Fallback finito quando restam poucas combinações possíveis.
-if(list.length<count){
-for(const a of combinations(pool,t)){
-add(a);
-if(list.length===count)break;
-}
-}
-return list;
-}
-
-function generateFromBase(){
-updateBaseStatus();
-const i=baseInfo(), n=Number(byId('baseQuantity').value), msg=byId('baseMessage');
-if(fixedMode()&&(!i.fixed.length||i.fixed.length>=i.t))return msg.textContent='Marque de 1 a '+(i.t-1)+' bolas fixas.';
-if(i.pool.length<i.t-i.fixed.length)return msg.textContent='Marque pelo menos '+i.t+' dezenas.';
-const max=Math.min(limits[i.t],i.available);
-if(!max)return msg.textContent='Todas essas combinações já estão salvas. Altere a seleção.';
-if(!Number.isInteger(n)||n<1||n>max)return msg.textContent='Informe entre 1 e '+max+' jogos.';
-pending=buildBaseGames(i.pool,i.t-i.fixed.length,n,i.blocked,i.fixed);
-byId('preview').innerHTML=pending.map((g,j)=>'<div class="game">'+(j+1)+'. '+g.map(x=>i.fixed.includes(x)?'<b class="gold">'+pad(x)+'</b>':pad(x)).join(' · ')+'</div>').join('');
-byId('saveList').hidden=n>i.empty.length;
-msg.textContent=n>i.empty.length?'Prévia sem salvar. Vagas disponíveis: '+i.empty.length+'. Reduza a quantidade ou libere vagas e gere novamente.':'Prévia pronta. Clique em Salvar prévia para guardar os jogos.';
-}
-function saveListNow(){
-const i=baseInfo(),n=pending.length;
-if(!n||n>i.empty.length)return;
-pending.forEach((g,j)=>games[i.t][i.empty[j]]=g);
-if(!persist()){i.empty.slice(0,n).forEach(j=>games[i.t][j]=null);return;}
-fillSelect();
-if(!selected.length)loadGame();
-render();
-byId('baseMessage').textContent=n+' jogo(s) de '+i.t+' dezenas salvos. Confira em Jogos salvos.';
-}
-function removeOne(t,j){
-if(!confirm('Excluir o jogo '+(j+1)+' de '+t+' dezenas?'))return;
-const old=games[t][j];
-games[t][j]=null;
-if(!persist()){games[t][j]=old;return;}
-fillSelect();loadGame();render();
-}
-function money(n){
-return n.toLocaleString('pt-BR',{
-style:'currency',currency:'BRL'
-});
-}
-
-function tickets(t){
-const seen=new Set(),out=[];
-function add(g,source,label){
-if(!g||seen.has(key(g)))return;
-seen.add(key(g));out.push({g,source,label});
-}
-if(t===6)batch40.rows.forEach((g,i)=>add(g,-1,'Fechamento '+pad(i+1)));
-games[t].forEach((g,i)=>add(g,i,'Jogo '+(i+1)));
-return out;
-}
-batch40.onChange=render;
-let active38=6;
-const pools38={7:new Set(),8:new Set()};
-function groupTab(t,btn){
-active38=t;
-for(const b of byId('groups').children)b.classList.toggle('active',b===btn);
-byId('six38').hidden=t!==6;
-byId('extra38').hidden=t===6;
-byId('status38').textContent='';
-draw38();
-}
-function draw38(){
-byId('totals38').textContent=[6,7,8].map(t=>t+' dezenas: '+tickets(t).length).join(' · ');
-const t=active38;if(t===6)return;
-const pool=pools38[t],grid=byId('grid38'),left=limits[t]-games[t].filter(Boolean).length;
-byId('title38').textContent=limits[t]+' jogos de '+t+' dezenas';
-grid.innerHTML='';
-for(const n of seq){
-const b=document.createElement('button');b.textContent=pad(n);b.className='num'+(pool.has(n)?' selected':'');
-b.onclick=()=>{if(pool.has(n))pool.delete(n);else pool.add(n);draw38()};
-grid.appendChild(b);
-}
-byId('status38').textContent='';
-byId('count38').textContent=pool.size+' dezenas marcadas · '+left+' vagas disponíveis';
-byId('make38').textContent=left?'Gerar e salvar '+left+' jogos de '+t+' dezenas':'Grupo completo';
-byId('make38').disabled=!left;
-byId('games38').innerHTML=tickets(t).map(x=>'<div class="game">'+x.label+' · '+x.g.map(pad).join(' - ')+'</div>').join('');
-}
-function fill38(){
-const t=active38,pool=[...pools38[t]],old=games[t].slice(),slots=seq.slice(0,limits[t]).map(n=>n-1).filter(j=>!old[j]);
-if(!slots.length)return;
-const blocked=new Set(old.filter(g=>g&&g.every(n=>pool.includes(n))).map(key));
-if(choose(pool.length,t)-blocked.size<slots.length){
-byId('status38').textContent='Marque mais dezenas para completar o grupo. Com o grupo vazio, o mínimo é 9. Você também pode clicar em Marcar todas.';return;
-}
-const list=buildBaseGames(pool,t,slots.length,blocked);
-if(list.length!==slots.length)return;
-list.forEach((g,j)=>games[t][slots[j]]=g);
-if(!persist()){games[t]=old;return}
-fillSelect();if(type===t&&!selected.length)loadGame();render();
-byId('status38').textContent=list.length+' jogos salvos e incluídos no resumo.';
-}
-function render(){
-draw38();
-let total=0;
-let summary='';
-let saved='';
-const factors={6:1,7:7,8:28};
-const price=Number(document.getElementById('price').value)||0;
-const quotas=Math.max(1,Number(document.getElementById('quotas').value)||30);
-
-for(const t of [6,7,8]){
-const list=tickets(t),count=list.length;
-const subtotal=count*factors[t]*price;
-summary+='<p><b>'+t+' dezenas: '+count+' jogos</b> · '+money(subtotal)+'</p>';
-if(t===6&&batch40.rows.length){
-const extra=count-40,overlap=games[6].filter(Boolean).length-extra;
-summary+='<p>40 do fechamento + '+extra+' outros jogos de 6 dezenas.'+(overlap?' Repetidos contados uma só vez: '+overlap+'.':'')+'</p>';
-}
-total+=subtotal;
-saved+='<h3>'+t+' dezenas</h3>';
-list.forEach(({g,source,label})=>{
-saved+='<div class="game">'+label+': '+g.map(pad).join(' - ')+(source<0?'':' <button onclick="removeOne('+t+','+source+')">Excluir</button>')+'</div>';
-});
-}
-document.getElementById('summary').innerHTML=summary;
-document.getElementById('saved').innerHTML=saved;
-document.getElementById('cost').innerHTML=
-'Total dos jogos salvos: <b>'+money(total)+'</b><br>Valor por cota: <b>'+money(total/quotas)+'</b>';
-document.getElementById('check').innerHTML='';
-updateBaseStatus();
-}
-
-function checkResult(){
-const raw=document.getElementById('result').value.trim();
-const r=raw.split(/[\s,;]+/).map(Number);
-if(r.length!==6 || new Set(r).size!==6 ||
-r.some(n=>!Number.isInteger(n)||n<1||n>60)){
-alert('Digite seis dezenas diferentes de 01 a 60.');
-return;
-}
-
-let out='';
-for(const t of [6,7,8]){
-tickets(t).forEach(({g,label})=>{
-const hits=g.filter(n=>r.includes(n));
-const h=hits.length;
-const prize=h===6?'SENA':h===5?'QUINA':h===4?'QUADRA':'';
-out+='<div class="game">'+t+' dezenas - '+label+'<br>'+
-g.map(n=>r.includes(n)?'<span class="hit">'+pad(n)+'</span>':pad(n)).join(' - ')+
-'<br>'+h+' acertos '+prize+'</div>';
-});
-}
-document.getElementById('check').innerHTML=out||'Nenhum jogo salvo.';
-}
-
-function exportGames(){
-let txt='MEGA CHECK PRO\n';
-for(const t of [6,7,8]){
-txt+='\n'+t+' DEZENAS\n';
-tickets(t).forEach(({g,label})=>{
-txt+=label+': '+g.map(pad).join(' - ')+'\n';
-});
-}
-const url=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
-const a=document.createElement('a');
-a.href=url;
-a.download='mega-check-pro-jogos.txt';
-a.click();
-setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-function deleteAll(){
-if(!confirm('Apagar todos os jogos salvos, inclusive o fechamento de 40 jogos?'))return;
-if(!batch40.clear())return;
-games={6:[],7:[],8:[]};
-persist();
-fillSelect();
-loadGame();
-render();
-document.getElementById('baseMessage').textContent='';
-}
-
-const F=new Set(),V=new Set(),seq=Array.from({length:60},(_,i)=>i+1);
-let pageF=0,rowsF=[];
-function markF(n){if(V.has(n))V.delete(n);else V.add(n);refreshF()}
-function restF(){seq.forEach(n=>V.add(n));refreshF()}
-function dataF(){
-if(byId('fm').value==='forty'){
-byId('ft').value='6';
-const k=6,pool=seq.filter(n=>V.has(n));
-const error=pool.length<9?'Para gerar 40 jogos, marque mais '+(9-pool.length)+' dezena(s). Com 6 a 8 dezenas, escolha Completo para ver todas as combinações.':'';
-return {forty:true,t:6,k,pool,total:choose(pool.length,k),count:40,price:Math.max(0,+byId('price').value||0),error};
-}
-const t=+byId('ft').value,k=t-F.size,pool=seq.filter(n=>V.has(n)),total=choose(pool.length,k);
-const part=byId('fm').value==='part',count=part?+byId('fq').value:total;
-const price=Math.max(0,+byId('price').value||0)*({6:1,7:7,8:28})[t];
-const error=k<0?'Retire fixas até caberem no jogo.':k>pool.length?'Marque mais '+(k-pool.length)+' dezenas.':!Number.isInteger(count)||count<1||count>total?'Escolha de 1 a '+total+' jogos.':'';
-return {t,k,pool,total,part,count,price,error};
-}
-function refreshF(){
-const d=dataF();
-rowsF=[];byId('fout').hidden=true;byId('fmsg').textContent='';
-byId('goF').textContent=d.forty?'Gerar 40 jogos de 6':'Gerar fechamento';
-byId('fqWrap').hidden=!d.part;
-byId('fq').max=d.total;
-seq.forEach(n=>{
-const b=byId('ball'+n);
-b.className='num '+(F.has(n)?'gold':V.has(n)?'selected':'');
-b.setAttribute('aria-label',pad(n)+(F.has(n)?' fixa':V.has(n)?' variável':' livre'));
-});
-byId('fsel').textContent='Selecionadas: '+V.size+' de 60 — '+d.pool.map(pad).join(' · ');
-byId('fstat').textContent='Completo: '+d.total.toLocaleString('pt-BR')+' jogo(s). '+(d.error||'Seleção: '+d.count.toLocaleString('pt-BR')+' jogo(s) • '+money(d.price*d.count)+(d.k===0?' • Todas as posições estão fixas.':''));
-}
-function rowF(d,r){
-let a=[...F],left=d.k;
-for(let j=0;left>0&&j<d.pool.length;j++){
-const size=choose(d.pool.length-j-1,left-1);
-if(r<size){a.push(d.pool[j]);left--}else r-=size;
-}
-return a.sort((x,y)=>x-y);
-}
-function balanced40(d){
-const list=buildBaseGames(d.pool,d.k,40,new Set(),[...F]);
-const keys=new Set(list.map(key));
-const freq=new Map(d.pool.map(n=>[n,list.filter(g=>g.includes(n)).length]));
-for(;;){
-const order=[...d.pool].sort((a,b)=>freq.get(a)-freq.get(b));
-const lo=order[0],hi=order[order.length-1];
-if(freq.get(hi)-freq.get(lo)<=1)return list;
-for(const g of list){
-if(!g.includes(hi)||g.includes(lo))continue;
-const candidate=g.map(n=>n===hi?lo:n).sort((a,b)=>a-b);
-if(keys.has(key(candidate)))continue;
-keys.delete(key(g));keys.add(key(candidate));
-g.splice(0,6,...candidate);
-freq.set(hi,freq.get(hi)-1);freq.set(lo,freq.get(lo)+1);
-break;
-}
-}
-}
-function showF(p){
-const d=dataF();
-if(d.error){byId('fmsg').textContent=d.error;return}
-const start=p*limits[d.t];
-if(start<0||start>=d.count)return;
-pageF=p;rowsF=[];
-const end=Math.min(start+limits[d.t],d.count);
-if(d.forty)rowsF=balanced40(d);else for(let j=start;j<end;j++){
-const rank=d.part?Number(BigInt(j)*BigInt(d.total)/BigInt(d.count)):j;
-rowsF.push(rowF(d,rank));
-}
-byId('flist').innerHTML=rowsF.map((g,j)=>'<div class="game">'+(start+j+1)+'. '+g.map(n=>F.has(n)?'<b class="gold">'+pad(n)+'</b>':pad(n)).join(' · ')+'</div>').join('');
-byId('fp').disabled=p===0;byId('fn').disabled=end===d.count;
-byId('fout').hidden=false;
-byId('fmsg').textContent=d.forty?'40 jogos diferentes. Distribuição equilibrada das escolhidas, sem garantia de prêmio. Exporte esta página para guardar os 40.':'Jogos '+(start+1)+' a '+end+' de '+d.count+'. Salvar e exportar abrangem só esta página.';
-}
-function saveF(){
-const t=dataF().t,slots=seq.slice(0,limits[t]).map(n=>n-1).filter(j=>!games[t][j]);
-const fresh=rowsF.filter(g=>!duplicate(t,g));
-if(!fresh.length){byId('fmsg').textContent='Esta página já está salva.';return}
-if(fresh.length>slots.length){byId('fmsg').textContent='Faltam vagas. Há '+slots.length+' para '+fresh.length+' novos jogos. Exporte a página ou gere um parcial menor.';return}
-const old=games[t].slice();
-fresh.forEach((g,j)=>games[t][slots[j]]=g);
-if(!persist()){games[t]=old;return}
-fillSelect();if(!selected.length)loadGame();render();
-byId('fmsg').textContent=fresh.length+' novos jogos salvos. Os anteriores foram mantidos.';
-}
-function exportF(){
-const a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob([rowsF.map(g=>g.map(pad).join(' ')).join('\n')],{type:'text/plain'}));
-a.download='fechamento-pagina-'+(pageF+1)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
-}
-seq.forEach(n=>{const b=document.createElement('button');b.id='ball'+n;b.textContent=pad(n);b.onclick=()=>markF(n);byId('fg').appendChild(b)});
-byId('price').addEventListener('input',refreshF);
-refreshF();
-
-fillSelect();
-loadGame();
-drawBase();
-switchMode();
-render();
-</script>
-</body>
-</html>
