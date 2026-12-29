@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#081510"><link rel="manifest" href="./mega.webmanifest"><link rel="icon" href="./mc-192.png"><title>Mega Check Pro 4.2</title>
+<meta name="theme-color" content="#0b1024"><link rel="manifest" href="./mega.webmanifest"><link rel="icon" href="./mc-192.png"><title>Mega Check Pro 4.2</title>
 <style>
 *{box-sizing:border-box}
 body{background:#081510;color:white;font-family:Arial;margin:0;padding:15px}
@@ -43,6 +43,103 @@ select,input{background:#0b1c13;color:white}
 @media(max-width:550px){#coverage42grid{grid-template-columns:repeat(6,1fr)}}
 section{scroll-margin-top:12px}
 #fg .gold{background:#ffd43b;color:#14281e;font-weight:bold}
+</style>
+<style id="tema-colorido">
+/* MegaCheck Pro 4.2 - tema multicolorido.
+   Somente estilos: não modifica os geradores nem os dados. */
+:root{
+  color-scheme:dark;
+  --fundo:#0b1024;
+  --painel:#171e38;
+  --linha:#38466e;
+  --texto:#f4f6ff;
+  --muted:#b9c5e7;
+  --azul:#60a5fa;
+  --roxo:#c4a0ff;
+  --rosa:#ff9fcf;
+  --laranja:#ffba76;
+  --ciano:#72e4ff;
+  --accent:var(--azul);
+}
+body{
+  background:radial-gradient(ellipse at 12% 0%,#352964 0%,transparent 45%),
+             radial-gradient(ellipse at 95% 5%,#1a4165 0%,transparent 38%),
+             var(--fundo);
+  color:var(--texto);
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  line-height:1.5;
+}
+main{max-width:1000px}
+h1{color:#fff;font-size:clamp(27px,5vw,42px);letter-spacing:.07em;margin:22px 0 4px;
+   background:linear-gradient(100deg,#8ed7ff,#d3b2ff,#ffaadb,#ffcc91);
+   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{color:var(--muted)}
+section{
+  background:linear-gradient(155deg,#202943,#141a30);
+  border:1px solid var(--linha);border-top:3px solid var(--accent);
+  border-radius:18px;padding:20px;
+  box-shadow:0 8px 22px #03071855;
+}
+section h2,.base-panel h2{color:var(--accent)!important;margin-top:0}
+section p{color:var(--muted)}
+#grupos42,#six38,#extra38{--accent:var(--azul)}
+#ineditos40,#historico39{--accent:var(--ciano)}
+#estrategico41,#fechamentos42{--accent:var(--roxo)}
+#base42,#coverage42{--accent:var(--laranja)}
+#manual,#resumo42{--accent:var(--rosa)}
+#conferir42,#salvos42{--accent:#ffd18b}
+#menu42{gap:8px}
+#menu42 a{
+  color:#e9eeff!important;background:#1e3151;border:1px solid #496baf;
+  border-radius:10px;padding:9px 12px;font-weight:600;
+}
+#menu42 a:nth-child(4n+2){background:#3b2858;border-color:#936bc4}
+#menu42 a:nth-child(4n+3){background:#512c4c;border-color:#b76799}
+#menu42 a:nth-child(4n+4){background:#51372a;border-color:#ba8055}
+#menu42 a:hover,#menu42 a:focus-visible{background:#43598c}
+a:not(#menu42 a){color:#8fdcff!important;text-decoration:underline}
+button,input,select{font:inherit;border-radius:10px;border:1px solid #45567e}
+button{background:#34476f;color:#f4f6ff;font-weight:600}
+button:hover:not(:disabled){filter:brightness(1.17)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid #aabaff;outline-offset:2px
+}
+input,select{background:#10172d;color:#f3f5ff;max-width:100%}
+input::placeholder{color:#a8b2cf}
+button.active{background:linear-gradient(115deg,#245bc5,#5537a8);color:#fff;border-color:#779cf5}
+button.selected,.num.selected{background:#8ecaff;color:#101d3d;border-color:#d3ecff;font-weight:800}
+.num{background:#27385c;border-color:#52658d;padding:12px 0}
+#baseNumbers.fixed .selected,.gold,#fg .gold{
+  background:#ffc65a;color:#20162c;border-color:#ffe1a1;font-weight:800
+}
+#baseGenerate{background:#b85b24;color:#fff;border-color:#ffa76d}
+#newGenerate{background:#14617d;border-color:#72e4ff}
+#e41gerar{background:linear-gradient(115deg,#633db8,#923eab);border-color:#c9a5ff}
+#coverage42generate{background:#a94b26;border-color:#ffba76}
+button.danger{background:#992e51;color:#fff;border-color:#ee769e}
+button:disabled{opacity:.48;filter:none}
+.game{background:#101a32;border:1px solid #35476b;border-radius:10px;margin:6px 0;padding:11px}
+.hit{color:#8fe2ff;font-weight:800}
+#baseStatus,#baseMessage{color:#ffd18b}
+#stats40 h3{color:#dcb9ff}
+#stats40 details,details{border-color:#46577f}
+#stats40 th{color:#c0d5ff}
+#stats40 td,#stats40 th{border-color:#344365}
+.freq40>div{background:#10182f;border:1px solid #43557c;color:#eef2ff;border-radius:8px}
+.freq40 b{color:#bca7ff}
+.freq40>div>div{background:#a98eff!important}
+#newSummary,#e41stats,#coverage42stats,#allStats42,#cost{
+  color:#e0e8fc;
+}
+#cost{background:#283151;border:1px solid #6476ad;border-radius:12px;padding:13px}
+[id$="Status"],[role="status"]{color:#bbd6ff}
+@media(max-width:550px){
+  body{padding:10px}section{padding:15px}
+  #menu42 a{font-size:13px;padding:8px 10px}
+}
+@media(prefers-reduced-motion:no-preference){
+  button,a{transition:background-color .15s,filter .15s}
+}
 </style>
 </head>
 <body>
