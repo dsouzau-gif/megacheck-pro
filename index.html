@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1024"><link rel="manifest" href="./mega.webmanifest"><link rel="icon" href="./mc-192.png"><title>Mega Check Pro 4.4</title>
+<meta name="theme-color" content="#0b1024"><link rel="manifest" href="./mega.webmanifest"><link rel="icon" href="./mc-192.png"><title>Mega Check Pro 4.5</title>
 <style>
 *{box-sizing:border-box}
 body{background:#081510;color:white;font-family:Arial;margin:0;padding:15px}
@@ -154,20 +154,32 @@ button:disabled{opacity:.48;filter:none}
 .geo44track{height:9px;background:#172139;border-radius:10px;overflow:hidden;margin-top:3px}
 .geo44track i{display:block;height:100%;background:linear-gradient(90deg,#6ebdff,#be8cff,#ffb47a);border-radius:10px}
 @media(max-width:740px){.geo44layout{grid-template-columns:1fr}.geo44heat strong{font-size:12px}.geo44heat small{font-size:9px}}
+</style><style>
+#freq45{--accent:#ffc77c}.freq45grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.freq45panel{border:1px solid var(--fc);background:#111b31;border-radius:13px;padding:10px;min-width:0}
+.freq45hot{--fc:#ffab6b}.freq45cold{--fc:#78cbff}.freq45late{--fc:#c6a4ff}
+.freq45panel h3{color:var(--fc);font-size:15px;margin:0 0 10px}
+.freq45balls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.freq45balls div{background:#263149;border-radius:8px;text-align:center;padding:6px 0;border:1px solid #425270}
+.freq45balls b{display:block;color:var(--fc);font-size:18px}.freq45balls small{display:block;color:#d5daec;font-size:10px}
+.freq45counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.freq45counts label{color:var(--fc);font-size:14px}.freq45counts input{display:block;width:100%;margin:6px 0 0}
+.freq45chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.freq45chips span{color:var(--fc);border:1px solid var(--fc);border-radius:8px;padding:4px 8px;font-size:12px}
+@media(max-width:720px){.freq45grid{grid-template-columns:1fr}.freq45balls{grid-template-columns:repeat(5,minmax(0,1fr))}.freq45counts{gap:5px}}
 </style></head>
 <body>
 <main>
 <h1>MEGA CHECK PRO</h1>
-<p class="subtitle">Gerenciador de jogos e bolões · versão completa 4.4</p>
+<p class="subtitle">Gerenciador de jogos e bolões · versão completa 4.5</p>
 <div id="install42"><button id="installMega" hidden>Instalar aplicativo</button><p id="offMega" role="status"></p><p id="helpMega" hidden>Para instalar, abra o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial.</p></div>
 <nav id="menu42" aria-label="Funções do MegaCheck">
 <a href="#grupos42">Grupos 40/20/5</a><a href="#six38" onclick="groupTab(6,byId('groups').children[0])">40 jogos de 6</a><a href="#extra38" onclick="groupTab(7,byId('groups').children[1])">20 jogos de 7</a><a href="#extra38" onclick="groupTab(8,byId('groups').children[2])">5 jogos de 8</a>
 <a href="#manual">Montagem manual</a><a href="#base42">Fixas e dezenas-base</a><a href="#fechamentos42">Fechamentos</a>
-<a href="#coverage42">Cobertura das 60</a><a href="#ineditos40">Inéditos</a><a href="#estrategico41">Estratégico</a><a href="#popular43">Menos populares</a><a href="#geo44">Análise geométrica</a><a href="#resumo42">Resumo e cotas</a><a href="#conferir42">Conferir sorteio</a><a href="#historico39">Histórico</a><a href="#salvos42">Jogos e backup</a>
+<a href="#coverage42">Cobertura das 60</a><a href="#ineditos40">Inéditos</a><a href="#estrategico41">Estratégico</a><a href="#popular43">Menos populares</a><a href="#geo44">Análise geométrica</a><a href="#freq45">Frequência e atraso</a><a href="#resumo42">Resumo e cotas</a><a href="#conferir42">Conferir sorteio</a><a href="#historico39">Histórico</a><a href="#salvos42">Jogos e backup</a>
 </nav>
 
 <section id="grupos42">
-<h2>Grupos do bolão · v4.4</h2>
+<h2>Grupos do bolão · v4.5</h2>
 <div id="groups">
 <button class="active" onclick="groupTab(6,this)">40 jogos de 6 dezenas</button>
 <button onclick="groupTab(7,this)">20 jogos de 7 dezenas</button>
@@ -257,6 +269,32 @@ button:disabled{opacity:.48;filter:none}
 <h3>Analisar meus jogos</h3><label>Digite de 6 a 8 dezenas <input id="geo44manual" style="width:100%" placeholder="28 30 33 43 51 57"></label>
 <button id="geo44manualgo">Desenhar jogo</button><button id="geo44saved">Listar jogos salvos</button><p id="geo44msg" role="status"></p><div id="geo44savedlist" style="max-height:320px;overflow:auto"></div>
 <p>As frequências descrevem o passado. Nenhuma figura ou pontuação de popularidade torna uma combinação específica mais provável de sair.</p>
+</section>
+
+<section id="freq45" class="base-panel">
+<h2>Gerador por frequência e atraso · 20 + 20 + 20</h2>
+<p>Classifica as 60 dezenas usando a base histórica do programa. Escolha quantas dezenas de cada grupo devem entrar em cada jogo.</p>
+<p id="freq45base" role="status"></p>
+<div class="freq45grid" id="freq45groups"></div>
+<p>As listas podem se sobrepor: uma dezena pouco sorteada também pode estar atrasada. O gerador atribui cada dezena a apenas um grupo por aposta, sem repetir números.</p>
+<h3>Montar combinações</h3>
+<div class="base-controls">
+<label>Dezenas por jogo <select id="freq45size"><option>6</option><option selected>7</option><option>8</option></select></label>
+<label>Quantidade de jogos <input id="freq45qty" type="number" min="1" max="100" value="20" style="width:100px"></label>
+<label>Estratégia <select id="freq45mode"><option value="priority">Prioridade: mais → menos → atrasadas</option><option value="hot">Somente as 20 mais sorteadas</option><option value="cold">Somente as 20 menos sorteadas</option><option value="late">Somente as 20 mais atrasadas</option><option value="custom">Distribuição personalizada</option></select></label>
+</div>
+<div class="freq45counts">
+<label class="freq45hot">Mais sorteadas <input type="number" min="0" max="8" id="freq45hot" value="4"></label>
+<label class="freq45cold">Menos sorteadas <input type="number" min="0" max="8" id="freq45cold" value="2"></label>
+<label class="freq45late">Mais atrasadas <input type="number" min="0" max="8" id="freq45late" value="1"></label>
+</div>
+<p id="freq45countstatus" role="status"></p>
+<label>Excluir dezenas (opcional) <input id="freq45exclude" type="text" style="width:100%" placeholder="Ex.: 01 12 25"></label>
+<label style="display:block;margin:12px 0"><input id="freq45hist" type="checkbox" checked> Evitar todas as combinações simples já sorteadas na base histórica.</label>
+<button class="active" id="freq45generate">Gerar combinações</button><button id="freq45save" disabled>Salvar no bolão</button><button id="freq45export" disabled>Exportar TXT</button>
+<p id="freq45status" role="status"></p><p id="freq45summary"></p><div id="freq45results" style="max-height:540px;overflow:auto"></div>
+<details><summary>Como são calculadas as listas?</summary><p>Mais e menos sorteadas: total de aparições desde o concurso 1. Atrasadas: número de concursos desde a última aparição (zero quando saiu no concurso mais recente). Em empates, a menor dezena aparece primeiro. A classificação é recalculada após a importação de um histórico completo.</p></details>
+<p>Frequência e atraso são dados descritivos, não previsões. As combinações de seis dezenas têm a mesma chance matemática de sorteio.</p>
 </section>
 
 <section id="extra38" hidden>
@@ -567,7 +605,7 @@ update();if(rows.length)display('Último fechamento salvo neste navegador.');
 <button class="danger" onclick="deleteAll()">Apagar todos</button>
 <div id="saved"></div>
 </section>
-<section id="historico39"><h2>Conferência histórica · v4.4</h2><p>A base inicial está incluída. Para atualizar, importe um CSV com Concurso, Data e seis colunas Bola1 a Bola6 (ou Dezena1 a Dezena6), ou uma coluna Dezenas com os seis números. A conferência abrange os jogos salvos, inclusive o fechamento de 40.</p><input type="file" id="csv39" accept=".csv,.txt" style="max-width:100%"><p id="status39" role="status">Carregando base histórica...</p><button id="run39" class="active" disabled>Comparar todos os jogos</button><button id="export39" disabled>Exportar relatório TXT</button><div id="out39"></div><p>Resultados históricos não alteram a probabilidade do próximo sorteio.</p></section>
+<section id="historico39"><h2>Conferência histórica · v4.5</h2><p>A base inicial está incluída. Para atualizar, importe um CSV com Concurso, Data e seis colunas Bola1 a Bola6 (ou Dezena1 a Dezena6), ou uma coluna Dezenas com os seis números. A conferência abrange os jogos salvos, inclusive o fechamento de 40.</p><input type="file" id="csv39" accept=".csv,.txt" style="max-width:100%"><p id="status39" role="status">Carregando base histórica...</p><button id="run39" class="active" disabled>Comparar todos os jogos</button><button id="export39" disabled>Exportar relatório TXT</button><div id="out39"></div><p>Resultados históricos não alteram a probabilidade do próximo sorteio.</p></section>
 </main>
 
 <script>
@@ -1402,7 +1440,7 @@ $('coverage42save').onclick=()=>{if(!preview.length)return;const used=usedKeys()
 $('coverage42export').onclick=()=>{if(preview.length)download('MegaCheck-Cobertura.txt',preview.map((g,i)=>'Jogo '+(i+1)+': '+label(g)).join('\n'))};
 $('coverage42clear').onclick=()=>{if(confirm('Apagar somente as coberturas guardadas?')&&saveCoverage42([])){drawSaved();render()}};
 $('analisar42').onclick=()=>stats([6,7,8].flatMap(t=>tickets(t).map(x=>x.g)),$('allStats42'));
-function snapshot(){return{format:'MegaCheck Pro',version:'4.4',games:JSON.parse(JSON.stringify(games)),batch40:batch40.rows,coverage:coverage42,price:+$('price').value,quotas:+$('quotas').value}}
+function snapshot(){return{format:'MegaCheck Pro',version:'4.5',games:JSON.parse(JSON.stringify(games)),batch40:batch40.rows,coverage:coverage42,price:+$('price').value,quotas:+$('quotas').value}}
 $('backup42').onclick=()=>download('MegaCheck-backup.json',JSON.stringify(snapshot(),null,2),'application/json');
 function validGame(g,t){return Array.isArray(g)&&g.length===t&&new Set(g).size===t&&g.every(x=>Number.isInteger(x)&&x>=1&&x<=60)}
 function norm(g){if(!Array.isArray(g)||![6,7,8].includes(g.length)||!validGame(g,g.length))throw Error('Jogo inválido no backup.');return [...g].sort((a,b)=>a-b)}
@@ -1621,7 +1659,7 @@ $('pop43save').onclick=()=>{
 };
 $('pop43export').onclick=()=>{
  if(!preview.length)return;
- const s='MEGA CHECK PRO 4.4 - Combinações potencialmente menos populares\nNotas heurísticas, não frequências de apostas reais.\n'+$('pop43summary').textContent+'\n'+preview.map(({g,r,geoMatch},i)=>'Jogo '+(i+1)+': '+line(g,r)+(geoMode==='any'?'':' · geometria '+fmt(geoMatch*100)+'%')).join('\n');
+ const s='MEGA CHECK PRO 4.5 - Combinações potencialmente menos populares\nNotas heurísticas, não frequências de apostas reais.\n'+$('pop43summary').textContent+'\n'+preview.map(({g,r,geoMatch},i)=>'Jogo '+(i+1)+': '+line(g,r)+(geoMode==='any'?'':' · geometria '+fmt(geoMatch*100)+'%')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain;charset=utf-8'}));a.download='MegaCheck-Menos-Populares.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('pop43check').onclick=()=>{
@@ -1637,6 +1675,120 @@ $('pop43saved').onclick=()=>{
  if(!list.length){out.textContent='Nenhum jogo salvo.';return;}
  for(const {g,label,r} of list){const d=document.createElement('div');d.className='game';d.textContent=g.length+' dezenas · '+label+': '+line(g,r);out.appendChild(d);}
 };
+})();
+
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),pad2=n=>String(n).padStart(2,'0'),fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
+const groups=['hot','cold','late'],names=['Mais sorteadas','Menos sorteadas','Mais atrasadas'];
+const key6=g=>[...g].sort((a,b)=>a-b).join(','),subkeys=g=>Array.from(combinations(g,6),key6);
+let rankings=null,preview=[],histEnabled=true,draws=null;
+function analyze(rows){
+ if(!rows||!rows.length)return null;
+ const data=Array.from({length:60},(_,i)=>({n:i+1,count:0,last:0,delay:0}));
+ const last=Math.max(...rows.map(r=>r.id));
+ for(const r of rows)for(const n of r.nums){const d=data[n-1];d.count++;d.last=Math.max(d.last,r.id)}
+ for(const d of data)d.delay=last-d.last;
+ return [[...data].sort((a,b)=>b.count-a.count||a.n-b.n).slice(0,20),[...data].sort((a,b)=>a.count-b.count||a.n-b.n).slice(0,20),[...data].sort((a,b)=>b.delay-a.delay||a.n-b.n).slice(0,20)];
+}
+function refresh(){
+ draws=window.mc41History?.();rankings=analyze(draws);reset('');const mount=$('freq45groups');mount.replaceChildren();
+ $('freq45base').textContent=draws?.length?fmt(draws.length)+' concursos · até o concurso '+draws.at(-1).id+' ('+draws.at(-1).date+').':'Base incompleta. Importe o histórico completo na Conferência histórica.';
+ if(!rankings)return;
+ rankings.forEach((list,i)=>{
+  const panel=document.createElement('div');panel.className='freq45panel freq45'+groups[i];
+  const heading=document.createElement('h3');heading.textContent='20 '+names[i].toLowerCase();panel.append(heading);
+  const grid=document.createElement('div');grid.className='freq45balls';
+  list.forEach(d=>{const cell=document.createElement('div'),num=document.createElement('b'),label=document.createElement('small');num.textContent=pad2(d.n);label.textContent=(i===2?d.delay+' conc.':fmt(d.count)+' vezes');cell.title='Dezena '+pad2(d.n)+': '+d.count+' aparições; '+d.delay+' concursos de atraso';cell.append(num,label);grid.append(cell)});
+  panel.append(grid);mount.append(panel);
+ });
+}
+function quotas(){return groups.map(g=>Number($('freq45'+g).value))}
+function validateQuotas(){
+ const q=quotas(),size=+$('freq45size').value,valid=q.every(n=>Number.isInteger(n)&&n>=0&&n<=8)&&q.reduce((a,b)=>a+b,0)===size;
+ $('freq45countstatus').textContent=q.join(' + ')+' = '+q.reduce((a,b)=>a+b,0)+' de '+size+' dezenas '+(valid?'✓':'· ajuste a distribuição.');
+ $('freq45generate').disabled=!valid||!rankings;return valid;
+}
+function applyPreset(){
+ const size=+$('freq45size').value,mode=$('freq45mode').value;
+ if(mode!=='custom'){const q=mode==='priority'?[size-3,2,1]:groups.map(g=>g===mode?size:0);groups.forEach((g,i)=>$('freq45'+g).value=q[i])}
+ for(const g of groups)$('freq45'+g).disabled=mode!=='custom';
+ validateQuotas();
+}
+function reset(msg){preview=[];$('freq45results').replaceChildren();$('freq45summary').textContent='';$('freq45status').textContent=msg;$('freq45save').disabled=true;$('freq45export').disabled=true;validateQuotas()}
+function exclusions(){
+ const s=$('freq45exclude').value.trim();if(!s)return new Set();
+ const a=s.split(/[\s,;\-]+/).map(Number);if(a.some(n=>!Number.isInteger(n)||n<1||n>60)||new Set(a).size!==a.length)throw Error('Digite dezenas excluídas diferentes, de 01 a 60.');return new Set(a);
+}
+// Feasibility for 3 overlapping lists: every subset must contain at least its requested quota of distinct numbers.
+function feasible(pools,q,used){
+ for(let mask=1;mask<8;mask++){const union=new Set();let need=0;for(let i=0;i<3;i++)if(mask&(1<<i)){need+=q[i];for(const n of pools[i])if(!used.has(n))union.add(n)}if(union.size<need)return false}
+ return true;
+}
+function sample(pools,q){
+ const remaining=[...q],chosen=new Set(),parts=[[],[],[]];
+ for(let i=0;i<3;i++)while(remaining[i]){
+  remaining[i]--;const candidates=pools[i].filter(n=>!chosen.has(n));
+  for(let j=candidates.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[candidates[j],candidates[k]]=[candidates[k],candidates[j]]}
+  let ok=false;for(const n of candidates){chosen.add(n);if(feasible(pools,remaining,chosen)){parts[i].push(n);ok=true;break}chosen.delete(n)}
+  if(!ok)return null;
+ }
+ return {g:[...chosen].sort((a,b)=>a-b),parts:parts.map(p=>p.sort((a,b)=>a-b))};
+}
+function history(enabled){const rows=window.mc41History?.();if(enabled&&!rows?.length)throw Error('Atualize a base histórica completa.');return enabled?new Set(rows.map(r=>key6(r.nums))):new Set()}
+function occupied(){const out=new Set();for(const t of [6,7,8])for(const {g} of tickets(t))for(const k of subkeys(g))out.add(k);return out}
+function vacancies(t){return Array.from({length:limits[t]},(_,i)=>i).filter(i=>!games[t][i])}
+function describe(x){return x.g.map(pad2).join(' – ')+' | '+x.parts.map((p,i)=>names[i]+': '+(p.map(pad2).join(' ')||'—')).join(' · ')}
+function display(t){
+ for(const [i,x] of preview.entries()){
+  const item=document.createElement('div');item.className='game';const b=document.createElement('b');b.textContent='Jogo '+pad2(i+1)+' · '+x.g.map(pad2).join(' – ');item.append(b);
+  const chips=document.createElement('div');chips.className='freq45chips';x.parts.forEach((nums,j)=>{if(!nums.length)return;const chip=document.createElement('span');chip.className='freq45'+groups[j];chip.textContent=names[j]+': '+nums.map(pad2).join(' ');chips.append(chip)});
+  item.append(chips);$('freq45results').append(item)
+ }
+ const n=preview.reduce((s,x)=>s+subkeys(x.g).length,0);$('freq45summary').textContent=preview.length+' jogos · '+fmt(n)+' combinações simples distintas · chance matemática de Sena: 1 em aproximadamente '+fmt(Math.round(50063860/n))+'.';
+ $('freq45status').textContent=preview.length+' jogos gerados '+(histEnabled?'sem combinações de 6 já sorteadas na base.':'sem filtro de histórico.')+' '+vacancies(t).length+' vagas disponíveis no bolão.';
+ $('freq45save').disabled=vacancies(t).length<preview.length;$('freq45export').disabled=false;
+}
+$('freq45generate').onclick=()=>{
+ reset('');
+ try{
+  if(!rankings||!validateQuotas())throw Error('Confira a base e a distribuição de dezenas.');
+  const q=quotas(),t=+$('freq45size').value,count=+$('freq45qty').value;
+  if(![6,7,8].includes(t)||!Number.isInteger(count)||count<1||count>100)throw Error('Escolha de 1 a 100 jogos.');
+  const ex=exclusions(),pools=rankings.map(a=>a.map(d=>d.n).filter(n=>!ex.has(n)));
+  if(!feasible(pools,q,new Set()))throw Error('Não há dezenas distintas suficientes para essa distribuição. Ajuste as exclusões ou as quantidades.');
+  histEnabled=$('freq45hist').checked;const past=history(histEnabled),used=occupied(),batch=[];
+  const maxAttempts=Math.max(3000,count*250);
+  for(let tries=0;tries<maxAttempts&&batch.length<count;tries++){
+   const x=sample(pools,q);if(!x)break;const keys=subkeys(x.g);if(keys.some(k=>used.has(k)||past.has(k)))continue;
+   keys.forEach(k=>used.add(k));batch.push(x)
+  }
+  if(!batch.length)throw Error('Nenhum jogo disponível com esses filtros. Tente outra distribuição.');
+  preview=batch;display(t);
+  if(batch.length<count)$('freq45status').textContent+=' Não foi possível completar a quantidade pedida sem repetir combinações; '+batch.length+' jogos disponíveis para salvar ou exportar.';
+ }catch(e){reset(e.message)}
+};
+$('freq45save').onclick=()=>{
+ if(!preview.length)return;
+ try{
+  const t=preview[0].g.length,past=history(histEnabled),used=occupied(),slots=vacancies(t);
+  if(slots.length<preview.length)throw Error('Vagas insuficientes. Os jogos anteriores foram mantidos.');
+  for(const x of preview)for(const k of subkeys(x.g)){if(used.has(k)||past.has(k))throw Error('Jogos ou histórico mudaram. Gere novamente.');used.add(k)}
+  const old=games[t].slice();preview.forEach((x,i)=>games[t][slots[i]]=x.g);
+  if(!persist()){games[t]=old;throw Error('Não foi possível salvar.')}
+  fillSelect();loadGame();render();$('freq45save').disabled=true;$('freq45status').textContent=preview.length+' jogos salvos sem substituir os anteriores.';
+ }catch(e){$('freq45status').textContent=e.message}
+};
+$('freq45export').onclick=()=>{
+ if(!preview.length)return;
+ const text='MEGA CHECK PRO 4.5 · Frequência e atraso\n'+$('freq45base').textContent+'\n'+$('freq45summary').textContent+'\nNotas históricas, não previsões.\n\n'+preview.map((x,i)=>'Jogo '+pad2(i+1)+': '+describe(x)).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='MegaCheck-Frequencia-Atraso.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+for(const id of ['freq45size','freq45mode'])$(id).onchange=()=>{applyPreset();reset('Configuração alterada. Gere novamente.')};
+for(const id of [...groups.map(g=>'freq45'+g),'freq45exclude','freq45qty','freq45hist'])$(id).onchange=()=>reset('Configuração alterada. Gere novamente.');
+window.addEventListener('mc44historychange',refresh);
+refresh();applyPreset();
 })();
 
 </script>
