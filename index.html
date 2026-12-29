@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1024"><link rel="manifest" href="./mega.webmanifest"><link rel="icon" href="./mc-192.png"><title>Mega Check Pro 4.9</title>
+<meta name="theme-color" content="#0b1024"><link rel="manifest" href="./mega.webmanifest"><link rel="icon" href="./mc-192.png"><title>Mega Check Pro 5.0</title>
 <style>
 *{box-sizing:border-box}
 body{background:#081510;color:white;font-family:Arial;margin:0;padding:15px}
@@ -239,13 +239,13 @@ main#mc48main{max-width:1280px;display:grid;grid-template-columns:235px minmax(0
 <body>
 <main id="mc48main">
 <header id="mc48brand"><div><h1>MEGA CHECK PRO</h1>
-<p class="subtitle">Gerenciador de jogos e bolões · versão completa 4.9</p></div>
+<p class="subtitle">Gerenciador de jogos e bolões · versão completa 5.0</p></div>
 <details id="mc48install"><summary>Instalar / offline</summary><div id="install42"><button id="installMega" hidden>Instalar aplicativo</button><p id="offMega" role="status"></p><p id="helpMega" hidden>Para instalar, abra o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial.</p></div></details></header>
 <nav id="menu42" aria-label="Funções do MegaCheck"><div class="mc49view"><p>Visualização</p><div class="mc49buttons" role="group" aria-label="Modo de visualização"><button type="button" id="mc49compact" aria-pressed="true">Compacto</button><button type="button" id="mc49full" aria-pressed="false">Rolagem</button></div></div><div id="mc48mobile"><label for="mc48select">Funções</label><select id="mc48select" aria-label="Escolher ferramenta"><optgroup label="Montagem e geração"><option value="grupos42">Grupos 40 / 20 / 5</option><option value="manual">Montagem manual</option><option value="manual47import">Importar jogos de fora</option><option value="base42">Fixas e dezenas-base</option><option value="fechamentos42">Fechamentos</option><option value="coverage42">Cobertura das 60</option><option value="ineditos40">Jogos inéditos</option><option value="estrategico41">Estratégico</option><option value="popular43">Menos populares</option><option value="freq45">Frequência e atraso</option></optgroup><optgroup label="Análise e bolão"><option value="geo44">Análise geométrica</option><option value="resumo42">Resumo e cotas</option><option value="conferir42">Conferir sorteio</option><option value="historico39">Conferência histórica</option><option value="salvos42">Jogos salvos e backup</option></optgroup></select></div><div id="mc48links"><p class="mc48navgroup">Montagem e geração</p><a href="#grupos42">Grupos 40 / 20 / 5</a><a href="#manual">Montagem manual</a><a href="#manual47import">Importar jogos de fora</a><a href="#base42">Fixas e dezenas-base</a><a href="#fechamentos42">Fechamentos</a><a href="#coverage42">Cobertura das 60</a><a href="#ineditos40">Jogos inéditos</a><a href="#estrategico41">Estratégico</a><a href="#popular43">Menos populares</a><a href="#freq45">Frequência e atraso</a><p class="mc48navgroup">Análise e bolão</p><a href="#geo44">Análise geométrica</a><a href="#resumo42">Resumo e cotas</a><a href="#conferir42">Conferir sorteio</a><a href="#historico39">Conferência histórica</a><a href="#salvos42">Jogos salvos e backup</a></div></nav>
 <div id="mc48workspace">
 
 <section id="grupos42">
-<h2>Grupos do bolão · v4.9</h2>
+<h2>Grupos do bolão · v5.0</h2>
 <div id="groups">
 <button class="active" onclick="groupTab(6,this)">40 jogos de 6 dezenas</button>
 <button onclick="groupTab(7,this)">20 jogos de 7 dezenas</button>
@@ -652,17 +652,18 @@ update();if(rows.length)display('Último fechamento salvo neste navegador.');
 <label for="manual47text">Lista de apostas</label>
 <textarea id="manual47text" rows="7" style="width:100%;resize:vertical;background:#10172d;color:#f3f5ff;border:1px solid #45567e;border-radius:10px;padding:12px;font:inherit" placeholder="01: 01 12 17 22 32 40 58&#10;02: 02 20 24 31 34 56 57"></textarea>
 <label style="display:block;margin:10px 0">Ou carregar arquivo TXT/CSV <input type="file" id="manual47file" accept=".txt,.csv,text/plain,text/csv"></label>
-<label style="display:block;margin:10px 0"><input type="checkbox" id="manual47overflow"> Guardar os jogos que excederem as vagas manuais em Coberturas guardadas (eles também entram no bolão, na conferência e no backup).</label>
+<label style="display:block;margin:10px 0"><input type="checkbox" id="manual47overflow"> Preencher vagas da montagem manual primeiro (opcional). Os demais jogos serão adicionados diretamente ao bolão, sem limite fixo de vagas.</label>
 <button type="button" id="manual47preview" class="active">Conferir importação</button>
-<button type="button" id="manual47save" disabled>Importar jogos válidos</button>
+<button type="button" id="manual47save" disabled>Acrescentar ao bolão</button> <a href="#resumo42">Ver resumo e cotas</a>
 <button type="button" id="manual47clear">Limpar lista</button>
 <p id="manual47status" role="status" aria-live="polite"></p>
 <div id="manual47results" style="max-height:440px;overflow:auto"></div>
-<p>Jogos repetidos e linhas inválidas são ignorados após conferência. Nenhum jogo anterior será substituído. Para exportar todos os jogos salvos em TXT, use o botão abaixo.</p>
+<p>Todos os jogos válidos e não duplicados entram no bolão, independentemente de os grupos 40/20/5 estarem cheios. Você poderá excluí-los individualmente em Jogos salvos. Nenhum jogo anterior será substituído. Para exportar todos os jogos salvos em TXT, use o botão abaixo.</p>
 <button type="button" id="manual47export">Exportar jogos salvos (TXT)</button>
 <p><a href="#manual">Voltar à montagem manual</a></p>
 </section><section id="resumo42">
 <h2>Resumo do bolão</h2>
+<p><a href="#manual47import">+ Acrescentar jogos de fora ao bolão</a></p>
 <div id="summary"></div>
 <label>Quantidade de cotas:</label>
 <input id="quotas" type="number" min="1" value="30" onchange="render()" style="width:90px">
@@ -688,7 +689,7 @@ update();if(rows.length)display('Último fechamento salvo neste navegador.');
 <button class="danger" onclick="deleteAll()">Apagar todos</button>
 <div id="saved"></div>
 </section>
-<section id="historico39"><h2>Conferência histórica · v4.9</h2><p>A base inicial está incluída. Para atualizar, importe um CSV com Concurso, Data e seis colunas Bola1 a Bola6 (ou Dezena1 a Dezena6), ou uma coluna Dezenas com os seis números. A conferência abrange os jogos salvos, inclusive o fechamento de 40.</p><input type="file" id="csv39" accept=".csv,.txt" style="max-width:100%"><p id="status39" role="status">Carregando base histórica...</p><button id="run39" class="active" disabled>Comparar todos os jogos</button><button id="export39" disabled>Exportar relatório TXT</button><div id="out39"></div><p>Resultados históricos não alteram a probabilidade do próximo sorteio.</p></section>
+<section id="historico39"><h2>Conferência histórica · v5.0</h2><p>A base inicial está incluída. Para atualizar, importe um CSV com Concurso, Data e seis colunas Bola1 a Bola6 (ou Dezena1 a Dezena6), ou uma coluna Dezenas com os seis números. A conferência abrange os jogos salvos, inclusive o fechamento de 40.</p><input type="file" id="csv39" accept=".csv,.txt" style="max-width:100%"><p id="status39" role="status">Carregando base histórica...</p><button id="run39" class="active" disabled>Comparar todos os jogos</button><button id="export39" disabled>Exportar relatório TXT</button><div id="out39"></div><p>Resultados históricos não alteram a probabilidade do próximo sorteio.</p></section>
 </div></main>
 
 <script>
@@ -708,6 +709,16 @@ let games={6:[],7:[],8:[]};
 let coverage42=[];
 try{const a=JSON.parse(localStorage.getItem('megacheck-coverage-v42'));if(Array.isArray(a))coverage42=a.filter(g=>Array.isArray(g)&&[6,7,8].includes(g.length)&&new Set(g).size===g.length&&g.every(n=>Number.isInteger(n)&&n>=1&&n<=60));}catch(e){}
 function saveCoverage42(a){try{localStorage.setItem('megacheck-coverage-v42',JSON.stringify(a));coverage42=a;return true}catch(e){return false}}
+let imported50=[];
+try{const a=JSON.parse(localStorage.getItem('megacheck-imported-v50'));if(Array.isArray(a))imported50=a.filter(g=>Array.isArray(g)&&[6,7,8].includes(g.length)&&new Set(g).size===g.length&&g.every(n=>Number.isInteger(n)&&n>=1&&n<=60)).map(g=>[...g].sort((a,b)=>a-b));}catch(e){}
+function saveImported50(a){try{localStorage.setItem('megacheck-imported-v50',JSON.stringify(a));imported50=a;return true}catch(e){return false}}
+function removeImported50(index){
+ if(!Number.isInteger(index)||!imported50[index])return;
+ if(!confirm('Excluir somente este jogo importado do bolão?'))return;
+ if(!saveImported50(imported50.filter((_,i)=>i!==index))){alert('Não foi possível excluir o jogo.');return;}
+ render();
+}
+
 
 
 try{
@@ -797,7 +808,7 @@ return [...a].sort((a,b)=>a-b).join(',');
 }
 
 function duplicate(t,a,ignore=-1){
-return games[t].some((g,i)=>g && i!==ignore && key(g)===key(a))||coverage42.some(g=>g.length===t&&key(g)===key(a))||(t===6&&batch40.rows.some(g=>key(g)===key(a)));
+return games[t].some((g,i)=>g && i!==ignore && key(g)===key(a))||coverage42.some(g=>g.length===t&&key(g)===key(a))||imported50.some(g=>g.length===t&&key(g)===key(a))||(t===6&&batch40.rows.some(g=>key(g)===key(a)));
 }
 
 function saveGame(){
@@ -1004,6 +1015,7 @@ seen.add(key(g));out.push({g,source,label});
 if(t===6)batch40.rows.forEach((g,i)=>add(g,-1,'Fechamento '+pad(i+1)));
 games[t].forEach((g,i)=>add(g,i,'Jogo '+(i+1)));
 coverage42.forEach((g,i)=>{if(g.length===t)add(g,-2,'Cobertura '+pad(i+1))});
+imported50.forEach((g,i)=>{if(g.length===t){const before=out.length;add(g,-3,'Importado '+pad(i+1));if(out.length>before)out.at(-1).importIndex=i;}});
 return out;
 }
 batch40.onChange=render;
@@ -1062,14 +1074,15 @@ for(const t of [6,7,8]){
 const list=tickets(t),count=list.length;
 const subtotal=count*factors[t]*price;
 summary+='<p><b>'+t+' dezenas: '+count+' jogos</b> · '+money(subtotal)+'</p>';
+const importedCount=list.filter(x=>x.source===-3).length;if(importedCount)summary+='<p class="subtitle" style="text-align:left">'+importedCount+' jogo(s) importados incluídos neste subtotal.</p>';
 if(t===6&&batch40.rows.length){
-const extra=count-batch40.rows.length,overlap=games[6].filter(Boolean).length+coverage42.filter(g=>g.length===6).length-extra;
+const extra=count-batch40.rows.length,overlap=games[6].filter(Boolean).length+coverage42.filter(g=>g.length===6).length+imported50.filter(g=>g.length===6).length-extra;
 summary+='<p>40 do fechamento + '+extra+' outros jogos de 6 dezenas.'+(overlap?' Repetidos contados uma só vez: '+overlap+'.':'')+'</p>';
 }
 total+=subtotal;
 saved+='<h3>'+t+' dezenas</h3>';
-list.forEach(({g,source,label})=>{
-saved+='<div class="game">'+label+': '+g.map(pad).join(' - ')+(source<0?'':' <button onclick="removeOne('+t+','+source+')">Excluir</button>')+'</div>';
+list.forEach(({g,source,label,importIndex})=>{
+saved+='<div class="game">'+label+': '+g.map(pad).join(' - ')+(source===-3?' <button onclick="removeImported50('+importIndex+')">Excluir importado</button>':source<0?'':' <button onclick="removeOne('+t+','+source+')">Excluir</button>')+'</div>';
 });
 }
 document.getElementById('summary').innerHTML=summary;
@@ -1120,9 +1133,10 @@ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 function deleteAll(){
-if(!confirm('Apagar todos os jogos salvos, inclusive o fechamento de 40 jogos?'))return;
+if(!confirm('Apagar todos os jogos salvos, inclusive os importados, coberturas e o fechamento de 40 jogos?'))return;
 if(!batch40.clear())return;
 if(!saveCoverage42([])){alert('Não foi possível limpar a cobertura.');return;}
+if(!saveImported50([])){alert('Não foi possível limpar os jogos importados.');return;}
 games={6:[],7:[],8:[]};
 persist();
 fillSelect();
@@ -1527,26 +1541,27 @@ $('coverage42save').onclick=()=>{if(!preview.length)return;const used=usedKeys()
 $('coverage42export').onclick=()=>{if(preview.length)download('MegaCheck-Cobertura.txt',preview.map((g,i)=>'Jogo '+(i+1)+': '+label(g)).join('\n'))};
 $('coverage42clear').onclick=()=>{if(confirm('Apagar somente as coberturas guardadas?')&&saveCoverage42([])){drawSaved();render()}};
 $('analisar42').onclick=()=>stats([6,7,8].flatMap(t=>tickets(t).map(x=>x.g)),$('allStats42'));
-function snapshot(){return{format:'MegaCheck Pro',version:'4.9',games:JSON.parse(JSON.stringify(games)),batch40:batch40.rows,coverage:coverage42,price:+$('price').value,quotas:+$('quotas').value}}
+function snapshot(){return{format:'MegaCheck Pro',version:'5.0',games:JSON.parse(JSON.stringify(games)),batch40:batch40.rows,coverage:coverage42,imported:imported50,price:+$('price').value,quotas:+$('quotas').value}}
 $('backup42').onclick=()=>download('MegaCheck-backup.json',JSON.stringify(snapshot(),null,2),'application/json');
 function validGame(g,t){return Array.isArray(g)&&g.length===t&&new Set(g).size===t&&g.every(x=>Number.isInteger(x)&&x>=1&&x<=60)}
 function norm(g){if(!Array.isArray(g)||![6,7,8].includes(g.length)||!validGame(g,g.length))throw Error('Jogo inválido no backup.');return [...g].sort((a,b)=>a-b)}
 $('import42').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{
-  const data=JSON.parse(await f.text());let next={6:[],7:[],8:[]},batch=[],cov=[],price=+$('price').value,quotas=+$('quotas').value;
+  const data=JSON.parse(await f.text());let next={6:[],7:[],8:[]},batch=[],cov=[],imp=imported50.map(g=>[...g]),price=+$('price').value,quotas=+$('quotas').value;
   const src=data.games||data.jogos||data;
   if(Array.isArray(src)){cov=src.map(g=>norm(Array.isArray(g)?g:g.numbers||g.dezenas||g.g));}
   else{
    for(const t of [6,7,8]){if(!Array.isArray(src[t])||src[t].length>limits[t])throw Error('Grupo do backup inválido.');next[t]=src[t].map(g=>g==null?null:norm(g));if(next[t].some(g=>g&&g.length!==t))throw Error('Tipo de jogo incompatível.');}
    batch=(data.batch40||[]).map(norm);cov=(data.coverage||[]).map(norm);
+   if(data.imported!==undefined){if(!Array.isArray(data.imported))throw Error('Lista de importados inválida.');imp=data.imported.map(norm);}
    if(batch.length&& (batch.length!==40||batch.some(g=>g.length!==6)||new Set(batch.map(key)).size!==40))throw Error('Fechamento de 40 inválido.');
   }
   if(Number.isFinite(data.price)&&data.price>=0)price=data.price;if(Number.isInteger(data.quotas)&&data.quotas>=1)quotas=data.quotas;
   if(!confirm('Restaurar este backup substituirá os jogos salvos neste navegador. Para manter os atuais, cancele e faça um backup antes. Continuar?'))return;
   const before=snapshot();
   games=next;
-  if(!persist()||!saveCoverage42(cov)||!batch40.restore(batch)){games=before.games;persist();saveCoverage42(before.coverage);batch40.restore(before.batch40);render();drawSaved();throw Error('Falha ao restaurar. Tentativa de voltar ao estado anterior realizada.');}
+  if(!persist()||!saveCoverage42(cov)||!saveImported50(imp)||!batch40.restore(batch)){games=before.games;persist();saveCoverage42(before.coverage);saveImported50(before.imported);batch40.restore(before.batch40);render();drawSaved();throw Error('Falha ao restaurar. Tentativa de voltar ao estado anterior realizada.');}
   $('price').value=price;$('quotas').value=quotas;
   try{localStorage.setItem('megacheck-config-v42',JSON.stringify({price,quotas}))}catch(e){}
   fillSelect();loadGame();render();drawSaved();$('allStats42').replaceChildren();write($('backupStatus42'),'Backup restaurado com sucesso.');
@@ -1746,7 +1761,7 @@ $('pop43save').onclick=()=>{
 };
 $('pop43export').onclick=()=>{
  if(!preview.length)return;
- const s='MEGA CHECK PRO 4.9 - Combinações potencialmente menos populares\nNotas heurísticas, não frequências de apostas reais.\n'+$('pop43summary').textContent+'\n'+preview.map(({g,r,geoMatch},i)=>'Jogo '+(i+1)+': '+line(g,r)+(geoMode==='any'?'':' · geometria '+fmt(geoMatch*100)+'%')).join('\n');
+ const s='MEGA CHECK PRO 5.0 - Combinações potencialmente menos populares\nNotas heurísticas, não frequências de apostas reais.\n'+$('pop43summary').textContent+'\n'+preview.map(({g,r,geoMatch},i)=>'Jogo '+(i+1)+': '+line(g,r)+(geoMode==='any'?'':' · geometria '+fmt(geoMatch*100)+'%')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain;charset=utf-8'}));a.download='MegaCheck-Menos-Populares.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('pop43check').onclick=()=>{
@@ -1885,7 +1900,7 @@ $('freq45save').onclick=()=>{
 };
 $('freq45export').onclick=()=>{
  if(!preview.length)return;
- const text='MEGA CHECK PRO 4.9 · Frequência e atraso\n'+$('freq45base').textContent+'\n'+$('freq45summary').textContent+'\nNotas históricas, não previsões.\n\n'+preview.map((x,i)=>'Jogo '+pad2(i+1)+': '+describe(x)).join('\n');
+ const text='MEGA CHECK PRO 5.0 · Frequência e atraso\n'+$('freq45base').textContent+'\n'+$('freq45summary').textContent+'\nNotas históricas, não previsões.\n\n'+preview.map((x,i)=>'Jogo '+pad2(i+1)+': '+describe(x)).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='MegaCheck-Frequencia-Atraso.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 for(const id of ['freq45size','freq45mode'])$(id).onchange=()=>{applyPreset();reset('Configuração alterada. Gere novamente.')};
@@ -1915,7 +1930,7 @@ function parse(raw){
    csvId=/^(jogo|id|numero|n|ordem)$/.test(header[0]);ignored.push(i+1);return;
   }
   // Accept labelled lines from MegaCheck and lists copied from ChatGPT.
-  const prefix=/^(?:(?:jogo|fechamento|cobertura|aposta)\s*\d+\s*[:.·–—-]\s*|\d+\s*[:.)]\s*)/i;
+  const prefix=/^(?:(?:jogo|fechamento|cobertura|aposta|importado)\s*\d+\s*[:.·–—-]\s*|\d+\s*[:.)]\s*)/i;
   const labelled=prefix.test(line);if(labelled){line=line.replace(prefix,'');line=line.split(/\s+\|\s*|\s+·\s+(?=[a-záéíóúãõç])/i)[0]}
   if(csvId&&!labelled)line=line.replace(/^\s*"?\d+"?\s*[,;\t]\s*/,'');
   line=line.replace(/["']/g,'').trim();
@@ -1934,12 +1949,11 @@ function parse(raw){
 function slots(t){return Array.from({length:limits[t]},(_,i)=>i).filter(i=>!games[t][i])}
 function plan(){
  const parsed=parse($('manual47text').value),existing=new Set(types.flatMap(t=>tickets(t).map(({g})=>code(g)))),seen=new Set(),ready=[],dups=[],overflow=[];
- const available=Object.fromEntries(types.map(t=>[t,slots(t)]));
+ const available=Object.fromEntries(types.map(t=>[t,$('manual47overflow').checked?slots(t):[]]));
  for(const row of parsed.valid){const k=code(row.g),t=row.g.length;
   if(existing.has(k)||seen.has(k)){dups.push(row);continue}seen.add(k);
   const at=available[t].shift();if(at!==undefined)ready.push({...row,at});
-  else if($('manual47overflow').checked)ready.push({...row,at:null});
-  else overflow.push(row);
+  else ready.push({...row,at:null});
  }
  return {...parsed,ready,dups,overflow};
 }
@@ -1948,12 +1962,13 @@ function invalidate(){reviewed=null;$('manual47save').disabled=true;$('manual47r
 function show(p){
  const target=$('manual47results');target.replaceChildren();
  const add=(msg,good)=>{const div=document.createElement('div');div.className='game';div.textContent=msg;if(!good)div.style.color='#ffcb93';target.append(div)};
- p.ready.forEach(r=>add('Linha '+r.line+' · '+fmt(r.g)+' · '+(r.at===null?'Coberturas guardadas':'Montagem manual · '+r.g.length+' dezenas, vaga '+(r.at+1)),true));
+ p.ready.forEach(r=>add('Linha '+r.line+' · '+fmt(r.g)+' · '+(r.at===null?'Bolão · importado':'Bolão · montagem manual · '+r.g.length+' dezenas, vaga '+(r.at+1)),true));
  p.dups.forEach(r=>add('Linha '+r.line+' · Repetido: '+fmt(r.g),false));
  p.overflow.forEach(r=>add('Linha '+r.line+' · Sem vaga manual: '+fmt(r.g),false));
  p.invalid.forEach(r=>add('Linha '+r.line+' · '+r.reason,false));
  const counts=types.map(t=>t+' dezenas: '+p.ready.filter(x=>x.g.length===t).length).join(' | ');
- status(p.ready.length+' jogos prontos para importar ('+counts+'). '+p.dups.length+' repetidos, '+p.invalid.length+' inválidos, '+p.overflow.length+' sem vaga. '+(p.overflow.length?'Marque a opção de excedentes ou libere vagas para incluí-los.':''));
+ const price=Number($('price').value)||0;const factors={6:1,7:7,8:28};const added=p.ready.reduce((sum,r)=>sum+factors[r.g.length]*price,0);
+ status(p.ready.length+' jogos prontos para acrescentar ao bolão ('+counts+'). Acréscimo ao total: '+money(added)+'. '+p.dups.length+' repetidos, '+p.invalid.length+' inválidos.');
  $('manual47save').disabled=!p.ready.length;
 }
 $('manual47preview').onclick=()=>{try{reviewed=plan();show(reviewed)}catch(e){invalidate();status('Não foi possível conferir: '+e.message)}};
@@ -1964,14 +1979,14 @@ $('manual47save').onclick=()=>{
   const now=plan(),signature=p=>JSON.stringify(p.ready.map(r=>[r.line,r.g,r.at]));
   if(signature(now)!==signature(reviewed)){reviewed=now;show(now);status('As vagas ou os jogos salvos mudaram. Confira a nova prévia e clique novamente em Importar.');return}
   if(!now.ready.length)throw Error('Nenhum jogo válido para importar.');
-  const old=Object.fromEntries(types.map(t=>[t,games[t].slice()])),oldCov=coverage42.map(g=>[...g]),nextCov=[...oldCov];let manual=0,extra=0;
-  for(const r of now.ready){if(r.at===null){nextCov.push(r.g);extra++}else{games[r.g.length][r.at]=r.g;manual++}}
-  if(!persist()){games=old;throw Error('Não foi possível salvar no navegador. Os jogos anteriores foram mantidos.')}
-  if(extra&&!saveCoverage42(nextCov)){games=old;persist();throw Error('Não foi possível guardar os excedentes. A importação foi revertida.')}
+  const old=Object.fromEntries(types.map(t=>[t,games[t].slice()])),nextImported=[...imported50];let manual=0,extra=0;
+  for(const r of now.ready){if(r.at===null){nextImported.push(r.g);extra++}else{games[r.g.length][r.at]=r.g;manual++}}
+  if(manual&&!persist()){games=old;throw Error('Não foi possível salvar no navegador. Os jogos anteriores foram mantidos.')}
+  if(extra&&!saveImported50(nextImported)){games=old;if(manual)persist();throw Error('Não foi possível acrescentar os jogos ao bolão. Verifique o espaço do navegador.')}
   fillSelect();loadGame();render();
   const skipped=now.invalid.length+now.dups.length+now.overflow.length;
   reviewed=null;$('manual47save').disabled=true;$('manual47results').replaceChildren();
-  status((manual+extra)+' jogos importados com sucesso: '+manual+' na montagem manual, '+extra+' em Coberturas guardadas. '+skipped+' linhas não importadas. Nenhum jogo anterior foi substituído.');
+  status((manual+extra)+' jogos acrescentados ao bolão! '+manual+' na montagem manual, '+extra+' importados adicionais. '+skipped+' linhas não importadas. Confira o Resumo e cotas atualizado. Nenhum jogo anterior foi substituído.');
  }catch(e){status(e.message)}
 };
 $('manual47text').addEventListener('input',invalidate);$('manual47overflow').addEventListener('change',invalidate);
