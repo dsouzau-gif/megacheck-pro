@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1024"><link rel="manifest" href="./mega.webmanifest"><link rel="icon" href="./mc-192.png"><title>Mega Check Pro 4.2</title>
+<meta name="theme-color" content="#0b1024"><link rel="manifest" href="./mega.webmanifest"><link rel="icon" href="./mc-192.png"><title>Mega Check Pro 4.4</title>
 <style>
 *{box-sizing:border-box}
 body{background:#081510;color:white;font-family:Arial;margin:0;padding:15px}
@@ -141,20 +141,33 @@ button:disabled{opacity:.48;filter:none}
   button,a{transition:background-color .15s,filter .15s}
 }
 </style>
-</head>
+<style>#popular43{--accent:#ffb6df}#pop43gen{background:linear-gradient(115deg,#7b2c8e,#a23c77);border-color:#ffb6df;color:white}</style>
+<style>
+#geo44{--accent:#ffd38d}
+.geo44layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+#geo44canvas{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #45567e}
+.geo44heat{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.geo44heat div{border-radius:5px;text-align:center;padding:5px 0;min-width:0;color:white}
+.geo44heat strong,.geo44heat small{display:block;font-size:clamp(8px,1.6vw,14px);line-height:1.3}
+.geo44heat small{font-size:clamp(7px,1.2vw,11px)}
+.geo44bar{margin:9px 0;font-size:14px}
+.geo44track{height:9px;background:#172139;border-radius:10px;overflow:hidden;margin-top:3px}
+.geo44track i{display:block;height:100%;background:linear-gradient(90deg,#6ebdff,#be8cff,#ffb47a);border-radius:10px}
+@media(max-width:740px){.geo44layout{grid-template-columns:1fr}.geo44heat strong{font-size:12px}.geo44heat small{font-size:9px}}
+</style></head>
 <body>
 <main>
 <h1>MEGA CHECK PRO</h1>
-<p class="subtitle">Gerenciador de jogos e bolões · versão completa 4.2</p>
+<p class="subtitle">Gerenciador de jogos e bolões · versão completa 4.4</p>
 <div id="install42"><button id="installMega" hidden>Instalar aplicativo</button><p id="offMega" role="status"></p><p id="helpMega" hidden>Para instalar, abra o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial.</p></div>
 <nav id="menu42" aria-label="Funções do MegaCheck">
 <a href="#grupos42">Grupos 40/20/5</a><a href="#six38" onclick="groupTab(6,byId('groups').children[0])">40 jogos de 6</a><a href="#extra38" onclick="groupTab(7,byId('groups').children[1])">20 jogos de 7</a><a href="#extra38" onclick="groupTab(8,byId('groups').children[2])">5 jogos de 8</a>
 <a href="#manual">Montagem manual</a><a href="#base42">Fixas e dezenas-base</a><a href="#fechamentos42">Fechamentos</a>
-<a href="#coverage42">Cobertura das 60</a><a href="#ineditos40">Inéditos</a><a href="#estrategico41">Estratégico</a><a href="#resumo42">Resumo e cotas</a><a href="#conferir42">Conferir sorteio</a><a href="#historico39">Histórico</a><a href="#salvos42">Jogos e backup</a>
+<a href="#coverage42">Cobertura das 60</a><a href="#ineditos40">Inéditos</a><a href="#estrategico41">Estratégico</a><a href="#popular43">Menos populares</a><a href="#geo44">Análise geométrica</a><a href="#resumo42">Resumo e cotas</a><a href="#conferir42">Conferir sorteio</a><a href="#historico39">Histórico</a><a href="#salvos42">Jogos e backup</a>
 </nav>
 
 <section id="grupos42">
-<h2>Grupos do bolão · v4.2</h2>
+<h2>Grupos do bolão · v4.4</h2>
 <div id="groups">
 <button class="active" onclick="groupTab(6,this)">40 jogos de 6 dezenas</button>
 <button onclick="groupTab(7,this)">20 jogos de 7 dezenas</button>
@@ -200,6 +213,52 @@ button:disabled{opacity:.48;filter:none}
   <div id="e41lista" style="max-height:400px;overflow:auto"></div>
   <p>O equilíbrio de frequência, a paridade e o filtro histórico organizam as combinações; não predizem o próximo sorteio.</p>
 </section>
+<section id="popular43" class="base-panel">
+<h2>Combinações potencialmente menos populares</h2>
+<p>Gera e classifica apostas por sinais de escolhas comuns entre jogadores. Uma nota menor indica menos sinais segundo a heurística, não uma frequência real de registro.</p>
+<div class="base-controls">
+<label>Dezenas por jogo <select id="pop43size"><option>6</option><option selected>7</option><option>8</option></select></label>
+<label>Quantidade <input id="pop43qtd" type="number" min="1" max="100" value="20" style="width:100px"></label>
+</div>
+<label>Dezenas excluídas (opcional) <input id="pop43ex" style="width:100%" placeholder="Ex.: 02 05 07"></label>
+<label>Dezenas fixas (opcional) <input id="pop43fix" style="width:100%" placeholder="Ex.: 10 33"></label>
+<label style="display:block;margin:12px 0"><input id="pop43history" type="checkbox" checked> Evitar todas as combinações de seis dezenas já sorteadas na base histórica.</label>
+<div class="base-controls"><label>Filtro geométrico <select id="pop44geo"><option value="any">Sem filtro</option><option value="top1">Padrão de linhas mais frequente</option><option value="top3">Três padrões de linhas mais frequentes</option><option value="2-2-1-1">Padrão 2-2-1-1</option><option value="2-1-1-1-1">Padrão 2-1-1-1-1</option><option value="3-1-1-1">Padrão 3-1-1-1</option><option value="3-2-1">Padrão 3-2-1</option><option value="2-2-2">Padrão 2-2-2</option><option value="4-1-1">Padrão 4-1-1</option><option value="1-1-1-1-1-1">Padrão 1-1-1-1-1-1</option><option value="4-2">Padrão 4-2</option><option value="3-3">Padrão 3-3</option><option value="5-1">Padrão 5-1</option><option value="6">Padrão 6</option></select></label><label>Combinações de 6 que devem corresponder <select id="pop44min"><option value="0.5">Pelo menos 50%</option><option value="1">Todas (100%)</option><option value="0.01">Pelo menos uma</option></select></label></div>
+<p>O filtro usa o histórico selecionado na <a href="#geo44">Análise Geométrica dos Sorteios</a> e verifica as combinações simples dentro de cada aposta. Não altera a probabilidade de cada combinação.</p>
+<button id="pop43gen" class="active">Gerar jogos menos populares</button>
+<button id="pop43save" disabled>Salvar no bolão</button><button id="pop43export" disabled>Exportar TXT</button>
+<p id="pop43status" role="status"></p><div id="pop43summary"></div><div id="pop43list" style="max-height:420px;overflow:auto"></div>
+<h3>Analisar minhas apostas</h3>
+<label>Digite de 6 a 8 dezenas <input id="pop43manual" style="width:100%" placeholder="06 14 32 40 49 58"></label>
+<button id="pop43check">Analisar este jogo</button><p id="pop43manualresult" role="status"></p>
+<button id="pop43saved">Classificar todos os jogos salvos</button><div id="pop43rank" style="max-height:420px;overflow:auto"></div>
+<details><summary>Como funciona a pontuação?</summary>
+<p>Em cada combinação simples de seis números: +2 por dezena de 01 a 31 (possíveis dias de aniversário); +1 adicional por dezena de 01 a 12 (meses); +2 adicionais pelo número 07 (preferência observada em alguns estudos); +6 se todas as dezenas estiverem entre 01 e 31; +5 por uma sequência aritmética de pelo menos quatro números (padrão visual evidente); +4 se quatro ou mais dezenas tiverem o mesmo algarismo final. As duas últimas penalidades são heurísticas de padrões visuais, não frequências observadas na Mega-Sena. Para apostas de 7 ou 8 dezenas, a nota é a média das notas das combinações de seis, com a pior nota também exibida.</p>
+<p>Os pesos são escolhidos apenas para ordenar jogos. Não existem dados públicos completos de registros por combinação no Brasil disponíveis nesta análise. Pesquisas com outras loterias apontam preferências por números pessoais e padrões de escolha, mas não permitem estimar quantos brasileiros fizeram cada jogo.</p>
+<p><a href="https://www.cambridge.org/core/journals/judgment-and-decision-making/article/number-preferences-in-lotteries/47BA27051627CEED421AD3AEE255521E" target="_blank" rel="noopener">Estudo: Number preferences in lotteries (2016)</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/20047083/" target="_blank" rel="noopener">Estudo: Lottery ticket preferences (2010)</a>.</p>
+</details>
+<p>Não aumenta a chance de acertar a Sena. Pode, em tese, reduzir a divisão do prêmio caso uma combinação realmente seja menos popular e acerte; não há garantia.</p>
+</section>
+
+<section id="geo44" class="base-panel">
+<h2>Análise Geométrica dos Sorteios</h2>
+<p>Explore a distribuição das dezenas no volante de 6 linhas × 10 colunas. Os traços ligam as dezenas em ordem crescente, não na ordem de extração.</p>
+<div class="base-controls"><label>Histórico <select id="geo44scope"><option value="all">Todos os concursos</option><option value="virada">Mega da Virada (2009–2025)</option></select></label>
+<button id="geo44refresh">Atualizar análise</button></div>
+<p id="geo44status" role="status"></p>
+<div class="base-controls"><label>Concurso <select id="geo44draw" aria-label="Concurso"></select></label><button id="geo44prev">Anterior</button><button id="geo44next">Próximo</button></div>
+<div class="geo44layout">
+<div><canvas id="geo44canvas" width="720" height="440" role="img" aria-label="Volante com as dezenas marcadas"></canvas><p id="geo44desc"></p><button id="geo44use">Usar este padrão no gerador menos popular</button></div>
+<div><h3>Mapa de calor histórico</h3><div id="geo44heat" class="geo44heat"></div><p>Contagem de aparições de cada dezena. Cores mais quentes indicam maior frequência histórica.</p></div>
+</div>
+<h3>Ranking de padrões das linhas</h3><div id="geo44ranking"></div>
+<h3>Alinhamentos e figuras</h3><div id="geo44shapes"></div>
+<p>Horizontal, vertical e diagonal consideram pares de casas vizinhas. Triângulos retângulos têm dois lados paralelos aos eixos do volante; retângulos e quadrados têm quatro vértices marcados e lados paralelos aos eixos. Um concurso pode ter mais de uma figura.</p>
+<h3>Analisar meus jogos</h3><label>Digite de 6 a 8 dezenas <input id="geo44manual" style="width:100%" placeholder="28 30 33 43 51 57"></label>
+<button id="geo44manualgo">Desenhar jogo</button><button id="geo44saved">Listar jogos salvos</button><p id="geo44msg" role="status"></p><div id="geo44savedlist" style="max-height:320px;overflow:auto"></div>
+<p>As frequências descrevem o passado. Nenhuma figura ou pontuação de popularidade torna uma combinação específica mais provável de sair.</p>
+</section>
+
 <section id="extra38" hidden>
 <h2 id="title38"></h2>
 <p>Marque as dezenas permitidas ou selecione todas. Os jogos já salvos serão mantidos.</p>
@@ -508,7 +567,7 @@ update();if(rows.length)display('Último fechamento salvo neste navegador.');
 <button class="danger" onclick="deleteAll()">Apagar todos</button>
 <div id="saved"></div>
 </section>
-<section id="historico39"><h2>Conferência histórica · v4.2</h2><p>A base inicial está incluída. Para atualizar, importe um CSV com Concurso, Data e seis colunas Bola1 a Bola6 (ou Dezena1 a Dezena6), ou uma coluna Dezenas com os seis números. A conferência abrange os jogos salvos, inclusive o fechamento de 40.</p><input type="file" id="csv39" accept=".csv,.txt" style="max-width:100%"><p id="status39" role="status">Carregando base histórica...</p><button id="run39" class="active" disabled>Comparar todos os jogos</button><button id="export39" disabled>Exportar relatório TXT</button><div id="out39"></div><p>Resultados históricos não alteram a probabilidade do próximo sorteio.</p></section>
+<section id="historico39"><h2>Conferência histórica · v4.4</h2><p>A base inicial está incluída. Para atualizar, importe um CSV com Concurso, Data e seis colunas Bola1 a Bola6 (ou Dezena1 a Dezena6), ou uma coluna Dezenas com os seis números. A conferência abrange os jogos salvos, inclusive o fechamento de 40.</p><input type="file" id="csv39" accept=".csv,.txt" style="max-width:100%"><p id="status39" role="status">Carregando base histórica...</p><button id="run39" class="active" disabled>Comparar todos os jogos</button><button id="export39" disabled>Exportar relatório TXT</button><div id="out39"></div><p>Resultados históricos não alteram a probabilidade do próximo sorteio.</p></section>
 </main>
 
 <script>
@@ -1084,7 +1143,7 @@ function setHistory(rows,invalid,source){
  const status=source+' · '+nf.format(rows.length)+' concursos (1 a '+last.id+') · último registro: '+date+'.';
  $('status39').textContent=status+' Ausentes: '+missing+'. Linhas inválidas: '+invalid+'.';
  $('newBaseStatus').textContent=complete?status+' Inédito até esta data.':status+' Base incompleta ou anterior à versão inicial; geração bloqueada.';
- $('newGenerate').disabled=!complete;
+ $('newGenerate').disabled=!complete;window.dispatchEvent(new Event('mc44historychange'));
 }
 function existingSix(){
  const seen=new Set();
@@ -1343,7 +1402,7 @@ $('coverage42save').onclick=()=>{if(!preview.length)return;const used=usedKeys()
 $('coverage42export').onclick=()=>{if(preview.length)download('MegaCheck-Cobertura.txt',preview.map((g,i)=>'Jogo '+(i+1)+': '+label(g)).join('\n'))};
 $('coverage42clear').onclick=()=>{if(confirm('Apagar somente as coberturas guardadas?')&&saveCoverage42([])){drawSaved();render()}};
 $('analisar42').onclick=()=>stats([6,7,8].flatMap(t=>tickets(t).map(x=>x.g)),$('allStats42'));
-function snapshot(){return{format:'MegaCheck Pro',version:'4.2',games:JSON.parse(JSON.stringify(games)),batch40:batch40.rows,coverage:coverage42,price:+$('price').value,quotas:+$('quotas').value}}
+function snapshot(){return{format:'MegaCheck Pro',version:'4.4',games:JSON.parse(JSON.stringify(games)),batch40:batch40.rows,coverage:coverage42,price:+$('price').value,quotas:+$('quotas').value}}
 $('backup42').onclick=()=>download('MegaCheck-backup.json',JSON.stringify(snapshot(),null,2),'application/json');
 function validGame(g,t){return Array.isArray(g)&&g.length===t&&new Set(g).size===t&&g.every(x=>Number.isInteger(x)&&x>=1&&x<=60)}
 function norm(g){if(!Array.isArray(g)||![6,7,8].includes(g.length)||!validGame(g,g.length))throw Error('Jogo inválido no backup.');return [...g].sort((a,b)=>a-b)}
@@ -1379,6 +1438,205 @@ btn.onclick=async()=>{if(!promptEvent)return;await promptEvent.prompt();await pr
 if(location.protocol==='https:'&&'serviceWorker' in navigator){
  help.hidden=false;navigator.serviceWorker.register('./mega-sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{status.textContent='Modo offline preparado neste navegador.'}).catch(()=>{status.textContent='Modo offline indisponível; confirme os arquivos da publicação.'});
 }else status.textContent='Arquivo local: funciona no navegador. Para instalar como app, publique em HTTPS.';
+})();
+
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});
+const pad2=n=>String(n).padStart(2,'0');
+const viradaIds=new Set([1140,1245,1350,1455,1560,1665,1775,1890,2000,2110,2220,2330,2440,2550,2670,2810,2955]);
+const signature=g=>{const a=Array(6).fill(0);g.forEach(n=>a[Math.floor((n-1)/10)]++);return a.filter(Boolean).sort((a,b)=>b-a).join('-')};
+const xy=n=>[(n-1)%10,Math.floor((n-1)/10)];
+let rows=[],stats=null,current=[],currentTitle='';
+function geometry(g){
+ const p=g.map(xy),occupied=new Set(p.map(a=>a.join(','))),r=Array(6).fill(0),c=new Set();
+ let h=false,v=false,d=false,t=false,rect=false,square=false;
+ for(const [x,y] of p){r[y]++;c.add(x);
+  for(const [X,Y] of p){
+   const dx=Math.abs(x-X),dy=Math.abs(y-Y);
+   if(dx===1&&dy===0)h=true;if(dx===0&&dy===1)v=true;if(dx===1&&dy===1)d=true;
+   if(dx&&dy){
+    const b=occupied.has([x,Y].join(',')),a=occupied.has([X,y].join(','));
+    if(a||b)t=true;if(a&&b){rect=true;if(dx===dy)square=true}
+   }
+  }
+ }
+ return {signature:signature(g),r,cols:c.size,h,v,d,t,rect,square};
+}
+function distribution(list){
+ const counts=new Map(),heat=Array(60).fill(0),sh={h:0,v:0,d:0,t:0,rect:0,square:0};
+ for(const {nums:g} of list){const a=geometry(g);counts.set(a.signature,(counts.get(a.signature)||0)+1);g.forEach(n=>heat[n-1]++);for(const k of Object.keys(sh))sh[k]+=+a[k]}
+ return {rank:[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),heat,sh};
+}
+function pct(n,total){return total?fmt(n/total*100)+'%':'—'}
+function patternSet(mode){
+ if(mode==='any')return null;
+ if(mode==='top1'||mode==='top3'){if(!stats||!rows.length)throw Error('Atualize a base histórica para usar o ranking geométrico.');return new Set(stats.rank.slice(0,mode==='top1'?1:3).map(a=>a[0]))}
+ return new Set([mode]);
+}
+function match(g,set){
+ if(!set)return 1;
+ let yes=0,total=0;for(const a of combinations(g,6)){total++;if(set.has(signature(a)))yes++}
+ return yes/total;
+}
+window.mc44Geometry={signature,geometry,patternSet,match};
+function chart(g,title){
+ current=[...g].sort((a,b)=>a-b);currentTitle=title;
+ const cv=$('geo44canvas'),ctx=cv.getContext('2d');ctx.clearRect(0,0,720,440);
+ ctx.fillStyle='#0d162d';ctx.fillRect(0,0,720,440);
+ const point=n=>{const [x,y]=xy(n);return [37+x*67,35+y*67]};
+ for(let n=1;n<=60;n++){const [x,y]=point(n);ctx.fillStyle='#243553';ctx.fillRect(x-29,y-29,58,58);ctx.strokeStyle='#40557c';ctx.lineWidth=1;ctx.strokeRect(x-29,y-29,58,58)}
+ ctx.strokeStyle='#ffa958';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();current.forEach((n,i)=>{const [x,y]=point(n);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});ctx.stroke();
+ for(let n=1;n<=60;n++){const [x,y]=point(n),on=current.includes(n);if(on){ctx.beginPath();ctx.arc(x,y,26,0,Math.PI*2);ctx.fillStyle='#70c9ff';ctx.fill()}ctx.font=(on?'bold ':'')+'23px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=on?'#102039':'#e6edff';ctx.fillText(pad2(n),x,y)}
+ const a=geometry(current),f=stats?.rank.find(x=>x[0]===a.signature),names=[a.h&&'horizontal',a.v&&'vertical',a.d&&'diagonal',a.t&&'triângulo retângulo',a.rect&&'retângulo',a.square&&'quadrado'].filter(Boolean);
+ const details=title+' · '+current.map(pad2).join(' – ')+' · Linhas: '+a.r.join(' / ')+' · '+a.cols+' colunas · Padrão '+a.signature+' · Figuras: '+(names.join(', ')||'nenhuma das figuras pesquisadas')+'.';
+ $('geo44desc').textContent=details+(g.length===6&&rows.length?' Frequência deste padrão: '+(f?f[1]:0)+' de '+rows.length+' ('+pct(f?f[1]:0,rows.length)+').':'');
+ cv.setAttribute('aria-label',details);$('geo44use').disabled=g.length!==6;
+}
+function drawCurrent(){const i=Number($('geo44draw').value);if(rows[i])chart(rows[i].nums,'Concurso '+rows[i].id+' · '+rows[i].date);$('geo44prev').disabled=i<=0;$('geo44next').disabled=i>=rows.length-1}
+function bar(label,count,total){
+ const div=document.createElement('div');div.className='geo44bar';
+ const line=document.createElement('div');line.textContent=label+' · '+fmt(count)+' ('+pct(count,total)+')';
+ const track=document.createElement('div');track.className='geo44track';const fill=document.createElement('i');fill.style.width=(total?count/total*100:0)+'%';track.append(fill);div.append(line,track);return div;
+}
+function refresh(){
+ const previous=rows[Number($('geo44draw').value)]?.id;
+ const source=window.mc41History?.();rows=source?source.filter(r=>$('geo44scope').value==='all'||viradaIds.has(r.id)):[];
+ stats=distribution(rows);const sel=$('geo44draw');sel.replaceChildren();
+ for(const [i,r] of rows.entries()){const o=document.createElement('option');o.value=i;o.textContent=r.id+' · '+r.date;sel.append(o)}
+ const ix=rows.findIndex(r=>r.id===previous);if(rows.length)sel.value=String(ix>=0?ix:rows.length-1);
+ $('geo44status').textContent=rows.length?fmt(rows.length)+' concursos analisados · último: '+rows.at(-1).id+' ('+rows.at(-1).date+').':'Base histórica indisponível ou incompleta. Importe o CSV completo.';
+ $('geo44ranking').replaceChildren(...stats.rank.map(([k,n])=>bar(k,n,rows.length)));
+ const names={h:'Horizontal vizinho',v:'Vertical vizinho',d:'Diagonal vizinho',t:'Triângulo retângulo',rect:'Retângulo (inclui quadrado)',square:'Quadrado'};
+ $('geo44shapes').replaceChildren(...Object.entries(stats.sh).map(([k,n])=>bar(names[k],n,rows.length)));
+ const heat=$('geo44heat');heat.replaceChildren();const low=Math.min(...stats.heat),high=Math.max(...stats.heat);
+ stats.heat.forEach((n,i)=>{const d=document.createElement('div');const ratio=high>low?(n-low)/(high-low):0;d.style.backgroundColor='hsl('+Math.round(210-195*ratio)+' 58% 30%)';const b=document.createElement('strong');b.textContent=pad2(i+1);const small=document.createElement('small');small.textContent=n;d.append(b,small);d.title='Dezena '+pad2(i+1)+': '+n+' aparições';heat.append(d)});
+ sel.disabled=!rows.length;$('geo44prev').disabled=$('geo44next').disabled=!rows.length;
+ if(rows.length)drawCurrent();else if(current.length)chart(current,currentTitle);else{$('geo44desc').textContent='Nenhum concurso disponível.';$('geo44use').disabled=true}
+}
+$('geo44scope').onchange=refresh;$('geo44refresh').onclick=refresh;$('geo44draw').onchange=drawCurrent;
+$('geo44prev').onclick=()=>{const s=$('geo44draw');if(s.selectedIndex>0){s.selectedIndex--;drawCurrent()}};
+$('geo44next').onclick=()=>{const s=$('geo44draw');if(s.selectedIndex<rows.length-1){s.selectedIndex++;drawCurrent()}};
+$('geo44manualgo').onclick=()=>{try{const g=$('geo44manual').value.trim().split(/[\s,;\-]+/).map(Number);if(![6,7,8].includes(g.length)||new Set(g).size!==g.length||g.some(n=>!Number.isInteger(n)||n<1||n>60))throw Error('Digite 6, 7 ou 8 dezenas diferentes de 01 a 60.');chart(g,'Jogo manual');$('geo44msg').textContent='Jogo desenhado no volante acima.'}catch(e){$('geo44msg').textContent=e.message}};
+$('geo44saved').onclick=()=>{const list=[6,7,8].flatMap(t=>tickets(t));const out=$('geo44savedlist');out.replaceChildren();$('geo44msg').textContent=list.length?list.length+' jogos encontrados. Escolha um para visualizar.':'Nenhum jogo salvo.';for(const {g,label} of list){const b=document.createElement('button');b.style.display='block';b.style.margin='6px 0';b.textContent=label+' · '+g.map(pad2).join(' ')+' · '+signature(g);b.onclick=()=>{chart(g,label);$('geo44canvas').scrollIntoView({block:'center'});};out.append(b)}};
+$('geo44use').onclick=()=>{if(current.length!==6)return;const sel=$('pop44geo'),k=signature(current);if(!Array.from(sel.options).some(o=>o.value===k)){const opt=document.createElement('option');opt.value=k;opt.textContent='Padrão '+k;sel.append(opt)}sel.value=k;sel.dispatchEvent(new Event('change'));$('popular43').scrollIntoView();};
+window.addEventListener('mc44historychange',refresh);refresh();
+})();
+
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const all=Array.from({length:60},(_,i)=>i+1), maxTotal=50063860;
+const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
+const key6=g=>[...g].sort((a,b)=>a-b).join(',');
+const subs=g=>Array.from(combinations([...g].sort((a,b)=>a-b),6));
+let preview=[],useHistory=true,geoMode="any",geoMin=0.5;
+function parseNumbers(s){
+ const text=s.trim();if(!text)return [];
+ const g=text.split(/[\s,;]+/).map(Number);
+ if(new Set(g).size!==g.length||g.some(n=>!Number.isInteger(n)||n<1||n>60))throw Error('Digite dezenas diferentes de 01 a 60, separadas por espaços.');
+ return g.sort((a,b)=>a-b);
+}
+function signal(g){
+ const low=g.filter(n=>n<=31).length,month=g.filter(n=>n<=12).length,s=new Set(g);
+ let pattern=false;
+ for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){
+  const a=g[i],d=g[j]-a;
+  if(s.has(a+2*d)&&s.has(a+3*d))pattern=true;
+ }
+ const endings=Array(10).fill(0);g.forEach(n=>endings[n%10]++);
+ const repeated=Math.max(...endings)>=4, seven=s.has(7);
+ const score=2*low+month+(seven?2:0)+(low===6?6:0)+(pattern?5:0)+(repeated?4:0);
+ return {score,low,month,seven,pattern,repeated};
+}
+function evaluate(g){
+ const parts=subs(g),details=parts.map(signal);
+ return {mean:details.reduce((n,d)=>n+d.score,0)/parts.length,worst:Math.max(...details.map(d=>d.score)),count:parts.length,details};
+}
+function line(g,r){return g.map(pad).join(' - ')+' · nota média '+fmt(r.mean)+' · maior nota '+fmt(r.worst);}
+function getHistory(enabled){
+ if(!enabled)return new Set();
+ const rows=typeof window.mc41History==='function'?window.mc41History():null;
+ if(!rows||!rows.length)throw Error('A base histórica está incompleta. Importe o CSV completo na Conferência histórica ou desmarque o filtro.');
+ return new Set(rows.map(r=>key6(r.nums)));
+}
+function savedKeys(){const set=new Set();for(const t of [6,7,8])for(const {g} of tickets(t))for(const a of subs(g))set.add(key6(a));return set;}
+function sample(pool,n){
+ const a=[...pool];for(let i=0;i<n;i++){const j=i+Math.floor(Math.random()*(a.length-i));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,n);
+}
+function reset(msg=''){
+ preview=[];$('pop43list').replaceChildren();$('pop43summary').textContent='';$('pop43status').textContent=msg;$('pop43save').disabled=true;$('pop43export').disabled=true;
+}
+function display(t){
+ const list=$('pop43list');list.replaceChildren();
+ for(const [i,{g,r,geoMatch}] of preview.entries()){const d=document.createElement('div');d.className='game';d.textContent='Jogo '+(i+1)+': '+line(g,r)+(geoMode==='any'?'':' · padrão geométrico em '+fmt(geoMatch*100)+'% das combinações');list.appendChild(d);}
+ const n=preview.reduce((a,x)=>a+x.r.count,0),avg=preview.reduce((a,x)=>a+x.r.mean,0)/preview.length;
+ $('pop43summary').textContent=fmt(n)+' combinações simples distintas · nota média do lote '+fmt(avg)+(geoMode==='any'?'':' · filtro geométrico: '+$('pop44geo').selectedOptions[0].textContent+' ('+$('geo44scope').selectedOptions[0].textContent+')')+' · Chance matemática de Sena: 1 em aproximadamente '+fmt(Math.round(maxTotal/n))+'.';
+ const slots=Array.from({length:limits[t]},(_,i)=>i).filter(i=>!games[t][i]).length;
+ $('pop43status').textContent=preview.length+' jogos gerados'+(useHistory?' e verificados contra o histórico':' sem filtro de histórico')+'. '+slots+' vagas para salvar. '+(slots<preview.length?'Exporte o lote ou libere vagas.':'Você pode salvar ou exportar.');
+ $('pop43save').disabled=slots<preview.length;$('pop43export').disabled=false;
+}
+$('pop43gen').onclick=()=>{
+ reset();
+ try{
+  const t=+$('pop43size').value,q=+$('pop43qtd').value,excluded=parseNumbers($('pop43ex').value),fix=parseNumbers($('pop43fix').value);
+  if(![6,7,8].includes(t)||!Number.isInteger(q)||q<1||q>100)throw Error('Escolha de 1 a 100 jogos de 6, 7 ou 8 dezenas.');
+  if(fix.length>t||fix.some(n=>excluded.includes(n)))throw Error('As dezenas fixas e excluídas são incompatíveis.');
+  const pool=all.filter(n=>!excluded.includes(n)&&!fix.includes(n)),needed=t-fix.length;
+  if(pool.length<needed||choose(pool.length,needed)<q)throw Error('Não existem combinações suficientes com as dezenas selecionadas.');
+  useHistory=$('pop43history').checked;const history=getHistory(useHistory),used=savedKeys(),list=[];
+  geoMode=$('pop44geo').value;geoMin=+$('pop44min').value;const geoSet=window.mc44Geometry.patternSet(geoMode);
+  for(let i=0;i<q;i++){
+   let best=null,bestScore=Infinity;
+   for(let attempt=0;attempt<240;attempt++){
+    const g=[...fix,...sample(pool,needed)].sort((a,b)=>a-b),ks=subs(g).map(key6);
+    if(ks.some(k=>used.has(k)||history.has(k)))continue;
+    const geoMatch=window.mc44Geometry.match(g,geoSet);if(geoMatch+1e-9<geoMin&&geoSet)continue;
+    const r=evaluate(g),v=r.mean+0.25*r.worst+Math.random()*0.2;
+    if(v<bestScore){best={g,r,ks,geoMatch};bestScore=v;}if(r.mean===0&&r.worst===0)break;
+   }
+   if(!best)throw Error('Não foi possível completar o lote com esses filtros. Reduza a quantidade ou flexibilize a seleção.');
+   best.ks.forEach(k=>used.add(k));list.push(best);
+  }
+  preview=list.sort((a,b)=>a.r.mean-b.r.mean||a.r.worst-b.r.worst);display(t);
+ }catch(e){reset(e.message);}
+};
+for(const id of ['pop43size','pop43qtd','pop43ex','pop43fix','pop43history','pop44geo','pop44min'])$(id).onchange=()=>reset('Configuração alterada. Gere novamente.');
+$('geo44scope').addEventListener('change',()=>reset('Histórico geométrico alterado. Gere novamente.'));
+window.addEventListener('mc44historychange',()=>reset('Base alterada. Gere novamente.'));
+$('pop43save').onclick=()=>{
+ if(!preview.length)return;
+ try{
+  const history=getHistory(useHistory),used=savedKeys(),t=preview[0].g.length;
+  for(const {g} of preview)for(const a of subs(g)){const k=key6(a);if(used.has(k)||history.has(k))throw Error('Jogos ou histórico mudaram. Gere novamente.');used.add(k);}
+  const slots=Array.from({length:limits[t]},(_,i)=>i).filter(i=>!games[t][i]);
+  if(slots.length<preview.length)throw Error('Vagas insuficientes. Nenhum jogo foi substituído.');
+  const old=games[t].slice();preview.forEach((x,i)=>games[t][slots[i]]=x.g);
+  if(!persist()){games[t]=old;throw Error('Não foi possível gravar os jogos.');}
+  fillSelect();loadGame();render();$('pop43save').disabled=true;$('pop43status').textContent=preview.length+' jogos salvos sem substituir os anteriores.';
+ }catch(e){$('pop43status').textContent=e.message;}
+};
+$('pop43export').onclick=()=>{
+ if(!preview.length)return;
+ const s='MEGA CHECK PRO 4.4 - Combinações potencialmente menos populares\nNotas heurísticas, não frequências de apostas reais.\n'+$('pop43summary').textContent+'\n'+preview.map(({g,r,geoMatch},i)=>'Jogo '+(i+1)+': '+line(g,r)+(geoMode==='any'?'':' · geometria '+fmt(geoMatch*100)+'%')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain;charset=utf-8'}));a.download='MegaCheck-Menos-Populares.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('pop43check').onclick=()=>{
+ try{
+  const g=parseNumbers($('pop43manual').value);if(![6,7,8].includes(g.length))throw Error('Informe exatamente 6, 7 ou 8 dezenas.');
+  const r=evaluate(g);
+  $('pop43manualresult').textContent=line(g,r)+' · '+r.count+' combinações simples analisadas. '+(g.filter(n=>n<=31).length)+' dezenas de 01 a 31, '+g.filter(n=>n<=12).length+' de 01 a 12. '+(r.details.some(d=>d.pattern||d.repeated)?'Há padrões visuais penalizados.':'Sem padrões visuais penalizados.');
+ }catch(e){$('pop43manualresult').textContent=e.message;}
+};
+$('pop43saved').onclick=()=>{
+ const out=$('pop43rank');out.replaceChildren();
+ const list=[6,7,8].flatMap(t=>tickets(t).map(({g,label})=>({g,label,r:evaluate(g)}))).sort((a,b)=>a.r.mean-b.r.mean||a.r.worst-b.r.worst);
+ if(!list.length){out.textContent='Nenhum jogo salvo.';return;}
+ for(const {g,label,r} of list){const d=document.createElement('div');d.className='game';d.textContent=g.length+' dezenas · '+label+': '+line(g,r);out.appendChild(d);}
+};
 })();
 
 </script>
