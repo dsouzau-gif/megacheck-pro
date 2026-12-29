@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1024"><link rel="manifest" href="./mega.webmanifest"><link rel="icon" href="./mc-192.png"><title>Mega Check Pro 4.5</title>
+<meta name="theme-color" content="#0b1024"><link rel="manifest" href="./mega.webmanifest"><link rel="icon" href="./mc-192.png"><title>Mega Check Pro 4.6</title>
 <style>
 *{box-sizing:border-box}
 body{background:#081510;color:white;font-family:Arial;margin:0;padding:15px}
@@ -170,7 +170,7 @@ button:disabled{opacity:.48;filter:none}
 <body>
 <main>
 <h1>MEGA CHECK PRO</h1>
-<p class="subtitle">Gerenciador de jogos e bolões · versão completa 4.5</p>
+<p class="subtitle">Gerenciador de jogos e bolões · versão completa 4.6</p>
 <div id="install42"><button id="installMega" hidden>Instalar aplicativo</button><p id="offMega" role="status"></p><p id="helpMega" hidden>Para instalar, abra o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial.</p></div>
 <nav id="menu42" aria-label="Funções do MegaCheck">
 <a href="#grupos42">Grupos 40/20/5</a><a href="#six38" onclick="groupTab(6,byId('groups').children[0])">40 jogos de 6</a><a href="#extra38" onclick="groupTab(7,byId('groups').children[1])">20 jogos de 7</a><a href="#extra38" onclick="groupTab(8,byId('groups').children[2])">5 jogos de 8</a>
@@ -179,7 +179,7 @@ button:disabled{opacity:.48;filter:none}
 </nav>
 
 <section id="grupos42">
-<h2>Grupos do bolão · v4.5</h2>
+<h2>Grupos do bolão · v4.6</h2>
 <div id="groups">
 <button class="active" onclick="groupTab(6,this)">40 jogos de 6 dezenas</button>
 <button onclick="groupTab(7,this)">20 jogos de 7 dezenas</button>
@@ -274,7 +274,7 @@ button:disabled{opacity:.48;filter:none}
 <section id="freq45" class="base-panel">
 <h2>Gerador por frequência e atraso · 20 + 20 + 20</h2>
 <p>Classifica as 60 dezenas usando a base histórica do programa. Escolha quantas dezenas de cada grupo devem entrar em cada jogo.</p>
-<p id="freq45base" role="status"></p>
+<p id="freq45base" role="status"></p><button type="button" id="freq46reload">Recarregar listas e restaurar distribuição padrão</button>
 <div class="freq45grid" id="freq45groups"></div>
 <p>As listas podem se sobrepor: uma dezena pouco sorteada também pode estar atrasada. O gerador atribui cada dezena a apenas um grupo por aposta, sem repetir números.</p>
 <h3>Montar combinações</h3>
@@ -291,7 +291,7 @@ button:disabled{opacity:.48;filter:none}
 <p id="freq45countstatus" role="status"></p>
 <label>Excluir dezenas (opcional) <input id="freq45exclude" type="text" style="width:100%" placeholder="Ex.: 01 12 25"></label>
 <label style="display:block;margin:12px 0"><input id="freq45hist" type="checkbox" checked> Evitar todas as combinações simples já sorteadas na base histórica.</label>
-<button class="active" id="freq45generate">Gerar combinações</button><button id="freq45save" disabled>Salvar no bolão</button><button id="freq45export" disabled>Exportar TXT</button>
+<button type="button" class="active" id="freq45generate">Gerar combinações</button><button id="freq45save" disabled>Salvar no bolão</button><button id="freq45export" disabled>Exportar TXT</button>
 <p id="freq45status" role="status"></p><p id="freq45summary"></p><div id="freq45results" style="max-height:540px;overflow:auto"></div>
 <details><summary>Como são calculadas as listas?</summary><p>Mais e menos sorteadas: total de aparições desde o concurso 1. Atrasadas: número de concursos desde a última aparição (zero quando saiu no concurso mais recente). Em empates, a menor dezena aparece primeiro. A classificação é recalculada após a importação de um histórico completo.</p></details>
 <p>Frequência e atraso são dados descritivos, não previsões. As combinações de seis dezenas têm a mesma chance matemática de sorteio.</p>
@@ -605,7 +605,7 @@ update();if(rows.length)display('Último fechamento salvo neste navegador.');
 <button class="danger" onclick="deleteAll()">Apagar todos</button>
 <div id="saved"></div>
 </section>
-<section id="historico39"><h2>Conferência histórica · v4.5</h2><p>A base inicial está incluída. Para atualizar, importe um CSV com Concurso, Data e seis colunas Bola1 a Bola6 (ou Dezena1 a Dezena6), ou uma coluna Dezenas com os seis números. A conferência abrange os jogos salvos, inclusive o fechamento de 40.</p><input type="file" id="csv39" accept=".csv,.txt" style="max-width:100%"><p id="status39" role="status">Carregando base histórica...</p><button id="run39" class="active" disabled>Comparar todos os jogos</button><button id="export39" disabled>Exportar relatório TXT</button><div id="out39"></div><p>Resultados históricos não alteram a probabilidade do próximo sorteio.</p></section>
+<section id="historico39"><h2>Conferência histórica · v4.6</h2><p>A base inicial está incluída. Para atualizar, importe um CSV com Concurso, Data e seis colunas Bola1 a Bola6 (ou Dezena1 a Dezena6), ou uma coluna Dezenas com os seis números. A conferência abrange os jogos salvos, inclusive o fechamento de 40.</p><input type="file" id="csv39" accept=".csv,.txt" style="max-width:100%"><p id="status39" role="status">Carregando base histórica...</p><button id="run39" class="active" disabled>Comparar todos os jogos</button><button id="export39" disabled>Exportar relatório TXT</button><div id="out39"></div><p>Resultados históricos não alteram a probabilidade do próximo sorteio.</p></section>
 </main>
 
 <script>
@@ -1177,6 +1177,7 @@ function setHistory(rows,invalid,source){
  const last=rows.at(-1),missing=last.id-rows.length;
  historical=new Set(rows.map(d=>[...d.nums].sort((a,b)=>a-b).join(',')));
  complete=missing===0&&invalid===0&&last.id>=embedded.at(-1).id;
+ if(complete)lastComplete46=rows;
  const date=last.date.replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$3/$2/$1');
  const status=source+' · '+nf.format(rows.length)+' concursos (1 a '+last.id+') · último registro: '+date+'.';
  $('status39').textContent=status+' Ausentes: '+missing+'. Linhas inválidas: '+invalid+'.';
@@ -1242,6 +1243,8 @@ $('csv39').onchange=async e=>{
  try{const raw=await f.text(),r=parse(raw);if(gen!==generation)return;setHistory(r.rows,r.invalid,'CSV importado');if(complete){try{localStorage.setItem('megacheck-historico-v40',raw)}catch(e){$('newNotice').textContent='Base atualizada nesta sessão, mas o navegador não conseguiu guardar o CSV.';}}}
  catch(err){if(gen!==generation)return;$('status39').textContent='Importação não aplicada: '+err.message;$('newGenerate').disabled=!complete;$('newNotice').textContent='Base anterior mantida.';}
 };
+let lastComplete46=embedded;
+window.mc46FrequencyHistory=()=>complete?draws:lastComplete46;
 window.mc41History=()=>complete?draws:null;
 setHistory(embedded,0,'Base incluída (megasena.csv)');
 try{const saved=localStorage.getItem('megacheck-historico-v40');if(saved){const r=parse(saved);if(!r.invalid&&r.rows.length===r.rows.at(-1).id&&r.rows.at(-1).id>=embedded.at(-1).id)setHistory(r.rows,0,'CSV guardado no navegador');}}catch(e){}
@@ -1440,7 +1443,7 @@ $('coverage42save').onclick=()=>{if(!preview.length)return;const used=usedKeys()
 $('coverage42export').onclick=()=>{if(preview.length)download('MegaCheck-Cobertura.txt',preview.map((g,i)=>'Jogo '+(i+1)+': '+label(g)).join('\n'))};
 $('coverage42clear').onclick=()=>{if(confirm('Apagar somente as coberturas guardadas?')&&saveCoverage42([])){drawSaved();render()}};
 $('analisar42').onclick=()=>stats([6,7,8].flatMap(t=>tickets(t).map(x=>x.g)),$('allStats42'));
-function snapshot(){return{format:'MegaCheck Pro',version:'4.5',games:JSON.parse(JSON.stringify(games)),batch40:batch40.rows,coverage:coverage42,price:+$('price').value,quotas:+$('quotas').value}}
+function snapshot(){return{format:'MegaCheck Pro',version:'4.6',games:JSON.parse(JSON.stringify(games)),batch40:batch40.rows,coverage:coverage42,price:+$('price').value,quotas:+$('quotas').value}}
 $('backup42').onclick=()=>download('MegaCheck-backup.json',JSON.stringify(snapshot(),null,2),'application/json');
 function validGame(g,t){return Array.isArray(g)&&g.length===t&&new Set(g).size===t&&g.every(x=>Number.isInteger(x)&&x>=1&&x<=60)}
 function norm(g){if(!Array.isArray(g)||![6,7,8].includes(g.length)||!validGame(g,g.length))throw Error('Jogo inválido no backup.');return [...g].sort((a,b)=>a-b)}
@@ -1659,7 +1662,7 @@ $('pop43save').onclick=()=>{
 };
 $('pop43export').onclick=()=>{
  if(!preview.length)return;
- const s='MEGA CHECK PRO 4.5 - Combinações potencialmente menos populares\nNotas heurísticas, não frequências de apostas reais.\n'+$('pop43summary').textContent+'\n'+preview.map(({g,r,geoMatch},i)=>'Jogo '+(i+1)+': '+line(g,r)+(geoMode==='any'?'':' · geometria '+fmt(geoMatch*100)+'%')).join('\n');
+ const s='MEGA CHECK PRO 4.6 - Combinações potencialmente menos populares\nNotas heurísticas, não frequências de apostas reais.\n'+$('pop43summary').textContent+'\n'+preview.map(({g,r,geoMatch},i)=>'Jogo '+(i+1)+': '+line(g,r)+(geoMode==='any'?'':' · geometria '+fmt(geoMatch*100)+'%')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain;charset=utf-8'}));a.download='MegaCheck-Menos-Populares.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('pop43check').onclick=()=>{
@@ -1682,8 +1685,10 @@ $('pop43saved').onclick=()=>{
 (()=>{
 const $=id=>document.getElementById(id),pad2=n=>String(n).padStart(2,'0'),fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
 const groups=['hot','cold','late'],names=['Mais sorteadas','Menos sorteadas','Mais atrasadas'];
-const key6=g=>[...g].sort((a,b)=>a-b).join(','),subkeys=g=>Array.from(combinations(g,6),key6);
-let rankings=null,preview=[],histEnabled=true,draws=null;
+const key6=g=>[...g].map(Number).sort((a,b)=>a-b).join(',');
+function subkeys(g){const keys=[],pick=[];function visit(start){if(pick.length===6){keys.push(key6(pick));return}for(let i=start;i<=g.length-(6-pick.length);i++){pick.push(g[i]);visit(i+1);pick.pop()}}visit(0);return keys}
+const readHistory=()=>typeof window.mc46FrequencyHistory==='function'?window.mc46FrequencyHistory():typeof window.mc41History==='function'?window.mc41History():null;
+let rankings=null,preview=[],histEnabled=true,draws=null,generating=false,revision=0;
 function analyze(rows){
  if(!rows||!rows.length)return null;
  const data=Array.from({length:60},(_,i)=>({n:i+1,count:0,last:0,delay:0}));
@@ -1693,9 +1698,10 @@ function analyze(rows){
  return [[...data].sort((a,b)=>b.count-a.count||a.n-b.n).slice(0,20),[...data].sort((a,b)=>a.count-b.count||a.n-b.n).slice(0,20),[...data].sort((a,b)=>b.delay-a.delay||a.n-b.n).slice(0,20)];
 }
 function refresh(){
- draws=window.mc41History?.();rankings=analyze(draws);reset('');const mount=$('freq45groups');mount.replaceChildren();
+ draws=readHistory();rankings=analyze(draws);reset('');const mount=$('freq45groups');mount.replaceChildren();
  $('freq45base').textContent=draws?.length?fmt(draws.length)+' concursos · até o concurso '+draws.at(-1).id+' ('+draws.at(-1).date+').':'Base incompleta. Importe o histórico completo na Conferência histórica.';
  if(!rankings)return;
+ if(typeof window.mc41History==='function'&&!window.mc41History())$('freq45base').textContent+=' · Usando a última base completa disponível; o CSV incompleto não foi usado.';
  rankings.forEach((list,i)=>{
   const panel=document.createElement('div');panel.className='freq45panel freq45'+groups[i];
   const heading=document.createElement('h3');heading.textContent='20 '+names[i].toLowerCase();panel.append(heading);
@@ -1708,7 +1714,7 @@ function quotas(){return groups.map(g=>Number($('freq45'+g).value))}
 function validateQuotas(){
  const q=quotas(),size=+$('freq45size').value,valid=q.every(n=>Number.isInteger(n)&&n>=0&&n<=8)&&q.reduce((a,b)=>a+b,0)===size;
  $('freq45countstatus').textContent=q.join(' + ')+' = '+q.reduce((a,b)=>a+b,0)+' de '+size+' dezenas '+(valid?'✓':'· ajuste a distribuição.');
- $('freq45generate').disabled=!valid||!rankings;return valid;
+ $('freq45generate').disabled=generating;return valid;
 }
 function applyPreset(){
  const size=+$('freq45size').value,mode=$('freq45mode').value;
@@ -1716,7 +1722,7 @@ function applyPreset(){
  for(const g of groups)$('freq45'+g).disabled=mode!=='custom';
  validateQuotas();
 }
-function reset(msg){preview=[];$('freq45results').replaceChildren();$('freq45summary').textContent='';$('freq45status').textContent=msg;$('freq45save').disabled=true;$('freq45export').disabled=true;validateQuotas()}
+function reset(msg){revision++;preview=[];$('freq45results').replaceChildren();$('freq45summary').textContent='';$('freq45status').textContent=msg;$('freq45save').disabled=true;$('freq45export').disabled=true;validateQuotas()}
 function exclusions(){
  const s=$('freq45exclude').value.trim();if(!s)return new Set();
  const a=s.split(/[\s,;\-]+/).map(Number);if(a.some(n=>!Number.isInteger(n)||n<1||n>60)||new Set(a).size!==a.length)throw Error('Digite dezenas excluídas diferentes, de 01 a 60.');return new Set(a);
@@ -1736,8 +1742,11 @@ function sample(pools,q){
  }
  return {g:[...chosen].sort((a,b)=>a-b),parts:parts.map(p=>p.sort((a,b)=>a-b))};
 }
-function history(enabled){const rows=window.mc41History?.();if(enabled&&!rows?.length)throw Error('Atualize a base histórica completa.');return enabled?new Set(rows.map(r=>key6(r.nums))):new Set()}
-function occupied(){const out=new Set();for(const t of [6,7,8])for(const {g} of tickets(t))for(const k of subkeys(g))out.add(k);return out}
+function history(enabled){const rows=readHistory();if(enabled&&!rows?.length)throw Error('Atualize a base histórica completa.');return enabled?new Set(rows.map(r=>key6(r.nums))):new Set()}
+function occupied(){const out=new Set();for(const t of [6,7,8])for(const {g} of tickets(t)){
+ if(!Array.isArray(g)||g.length<6||g.length>8||g.some(n=>!Number.isInteger(Number(n))||Number(n)<1||Number(n)>60)||new Set(g.map(Number)).size!==g.length)throw Error('Há um jogo salvo inválido. Faça backup e revise os jogos salvos antes de gerar.');
+ for(const k of subkeys(g))out.add(k);
+ }return out}
 function vacancies(t){return Array.from({length:limits[t]},(_,i)=>i).filter(i=>!games[t][i])}
 function describe(x){return x.g.map(pad2).join(' – ')+' | '+x.parts.map((p,i)=>names[i]+': '+(p.map(pad2).join(' ')||'—')).join(' · ')}
 function display(t){
@@ -1750,10 +1759,18 @@ function display(t){
  $('freq45status').textContent=preview.length+' jogos gerados '+(histEnabled?'sem combinações de 6 já sorteadas na base.':'sem filtro de histórico.')+' '+vacancies(t).length+' vagas disponíveis no bolão.';
  $('freq45save').disabled=vacancies(t).length<preview.length;$('freq45export').disabled=false;
 }
-$('freq45generate').onclick=()=>{
+$('freq45generate').onclick=async()=>{
+ if(generating)return;
  reset('');
  try{
-  if(!rankings||!validateQuotas())throw Error('Confira a base e a distribuição de dezenas.');
+  if(!rankings)refresh();
+  if(!rankings)throw Error('Base histórica indisponível. Recarregue as listas ou importe um CSV completo na aba Histórico.');
+  if($('freq45mode').value!=='custom')applyPreset();
+  if(!validateQuotas())throw Error('A soma dos três grupos deve ser igual à quantidade de dezenas por jogo.');
+  generating=true;$('freq45generate').disabled=true;$('freq45generate').textContent='Gerando…';$('freq45status').textContent='Gerando combinações. Aguarde…';
+  const generation=revision;
+  await new Promise(resolve=>setTimeout(resolve,0));
+  if(generation!==revision)return;
   const q=quotas(),t=+$('freq45size').value,count=+$('freq45qty').value;
   if(![6,7,8].includes(t)||!Number.isInteger(count)||count<1||count>100)throw Error('Escolha de 1 a 100 jogos.');
   const ex=exclusions(),pools=rankings.map(a=>a.map(d=>d.n).filter(n=>!ex.has(n)));
@@ -1761,13 +1778,15 @@ $('freq45generate').onclick=()=>{
   histEnabled=$('freq45hist').checked;const past=history(histEnabled),used=occupied(),batch=[];
   const maxAttempts=Math.max(3000,count*250);
   for(let tries=0;tries<maxAttempts&&batch.length<count;tries++){
+   if(tries&&tries%200===0){$('freq45status').textContent='Procurando combinações distintas: '+batch.length+' de '+count+' jogos…';await new Promise(resolve=>setTimeout(resolve,0));if(generation!==revision)return;}
    const x=sample(pools,q);if(!x)break;const keys=subkeys(x.g);if(keys.some(k=>used.has(k)||past.has(k)))continue;
    keys.forEach(k=>used.add(k));batch.push(x)
   }
   if(!batch.length)throw Error('Nenhum jogo disponível com esses filtros. Tente outra distribuição.');
   preview=batch;display(t);
   if(batch.length<count)$('freq45status').textContent+=' Não foi possível completar a quantidade pedida sem repetir combinações; '+batch.length+' jogos disponíveis para salvar ou exportar.';
- }catch(e){reset(e.message)}
+ }catch(e){reset('Não foi possível gerar: '+(e.message||String(e)))}
+ finally{generating=false;$('freq45generate').disabled=false;$('freq45generate').textContent='Gerar combinações';validateQuotas()}
 };
 $('freq45save').onclick=()=>{
  if(!preview.length)return;
@@ -1782,11 +1801,15 @@ $('freq45save').onclick=()=>{
 };
 $('freq45export').onclick=()=>{
  if(!preview.length)return;
- const text='MEGA CHECK PRO 4.5 · Frequência e atraso\n'+$('freq45base').textContent+'\n'+$('freq45summary').textContent+'\nNotas históricas, não previsões.\n\n'+preview.map((x,i)=>'Jogo '+pad2(i+1)+': '+describe(x)).join('\n');
+ const text='MEGA CHECK PRO 4.6 · Frequência e atraso\n'+$('freq45base').textContent+'\n'+$('freq45summary').textContent+'\nNotas históricas, não previsões.\n\n'+preview.map((x,i)=>'Jogo '+pad2(i+1)+': '+describe(x)).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='MegaCheck-Frequencia-Atraso.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 for(const id of ['freq45size','freq45mode'])$(id).onchange=()=>{applyPreset();reset('Configuração alterada. Gere novamente.')};
-for(const id of [...groups.map(g=>'freq45'+g),'freq45exclude','freq45qty','freq45hist'])$(id).onchange=()=>reset('Configuração alterada. Gere novamente.');
+for(const id of [...groups.map(g=>'freq45'+g),'freq45exclude','freq45qty','freq45hist']){
+ $(id).addEventListener('input',()=>reset('Configuração alterada. Gere novamente.'));
+ $(id).addEventListener('change',()=>reset('Configuração alterada. Gere novamente.'));
+}
+$('freq46reload').onclick=()=>{refresh();$('freq45mode').value='priority';applyPreset();$('freq45status').textContent='Listas recarregadas. Clique em Gerar combinações.'};
 window.addEventListener('mc44historychange',refresh);
 refresh();applyPreset();
 })();
