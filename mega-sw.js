@@ -1,7 +1,7 @@
 const root=self.registration.scope;
 const home=new URL('index.html',root).href;
 const files=['index.html','mega.webmanifest','mc-192.png','mc-512.png'].map(p=>new URL(p,root).href);
-const cacheName='megacheck-pro-51-offline-v1';
+const cacheName='megacheck-pro-52-offline-v1';
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
  await cache.addAll(files.map(p=>new Request(p,{cache:'reload'})));
