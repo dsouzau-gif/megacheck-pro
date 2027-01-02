@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1024"><link rel="manifest" href="./mega.webmanifest"><link rel="icon" href="./mc-192.png"><title>Mega Check Pro 5.2</title>
+<meta name="theme-color" content="#0b1024"><link rel="manifest" href="./mega.webmanifest"><link rel="icon" href="./mc-192.png"><title>Mega Check Pro 5.2.1</title>
 <style>
 *{box-sizing:border-box}
 body{background:#081510;color:white;font-family:Arial;margin:0;padding:15px}
@@ -239,13 +239,13 @@ main#mc48main{max-width:1280px;display:grid;grid-template-columns:235px minmax(0
 <body>
 <main id="mc48main">
 <header id="mc48brand"><div><h1>MEGA CHECK PRO</h1>
-<p class="subtitle">Gerenciador de jogos e bolões · versão completa 5.2</p></div>
+<p class="subtitle">Gerenciador de jogos e bolões · versão completa 5.2.1</p><button type="button" class="danger" style="font-size:14px;padding:10px 14px;margin:6px 0 0" onclick="deleteAll()">Apagar todos os jogos</button></div>
 <details id="mc48install"><summary>Instalar / offline</summary><div id="install42"><button id="installMega" hidden>Instalar aplicativo</button><p id="offMega" role="status"></p><p id="helpMega" hidden>Para instalar, abra o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial.</p></div></details></header>
 <nav id="menu42" aria-label="Funções do MegaCheck"><div class="mc49view"><p>Visualização</p><div class="mc49buttons" role="group" aria-label="Modo de visualização"><button type="button" id="mc49compact" aria-pressed="true">Compacto</button><button type="button" id="mc49full" aria-pressed="false">Rolagem</button></div></div><div id="mc48mobile"><label for="mc48select">Funções</label><select id="mc48select" aria-label="Escolher ferramenta"><optgroup label="Montagem e geração"><option value="grupos42">Grupos 40 / 20 / 5</option><option value="manual">Montagem manual</option><option value="manual47import">Importar jogos de fora</option><option value="base42">Fixas e dezenas-base</option><option value="fechamentos42">Fechamentos</option><option value="coverage42">Cobertura das 60</option><option value="ineditos40">Jogos inéditos</option><option value="estrategico41">Estratégico</option><option value="popular43">Menos populares</option><option value="freq45">Frequência e atraso</option></optgroup><optgroup label="Análise e bolão"><option value="geo44">Análise geométrica</option><option value="resumo42">Resumo e cotas</option><option value="conferir42">Conferir sorteio</option><option value="historico39">Conferência histórica</option><option value="salvos42">Jogos salvos e backup</option></optgroup></select></div><div id="mc48links"><p class="mc48navgroup">Montagem e geração</p><a href="#grupos42">Grupos 40 / 20 / 5</a><a href="#manual">Montagem manual</a><a href="#manual47import">Importar jogos de fora</a><a href="#base42">Fixas e dezenas-base</a><a href="#fechamentos42">Fechamentos</a><a href="#coverage42">Cobertura das 60</a><a href="#ineditos40">Jogos inéditos</a><a href="#estrategico41">Estratégico</a><a href="#popular43">Menos populares</a><a href="#freq45">Frequência e atraso</a><p class="mc48navgroup">Análise e bolão</p><a href="#geo44">Análise geométrica</a><a href="#resumo42">Resumo e cotas</a><a href="#conferir42">Conferir sorteio</a><a href="#historico39">Conferência histórica</a><a href="#salvos42">Jogos salvos e backup</a></div></nav>
 <div id="mc48workspace">
 
 <section id="grupos42">
-<h2>Grupos do bolão · v5.2</h2>
+<h2>Grupos do bolão · v5.2.1</h2>
 <div id="groups">
 <button class="active" onclick="groupTab(6,this)">40 jogos de 6 dezenas</button>
 <button onclick="groupTab(7,this)">20 jogos de 7 dezenas</button>
@@ -700,10 +700,10 @@ update();if(rows.length)display('Último fechamento salvo neste navegador.');
 <button id="backup42">Backup JSON de todos os jogos</button>
 <label style="display:block;margin:10px 0">Restaurar backup JSON <input type="file" id="import42" accept=".json"></label>
 <p id="backupStatus42" role="status"></p><button id="analisar42">Analisar cobertura de todos os jogos</button><div id="allStats42"></div>
-<button class="danger" onclick="deleteAll()">Apagar todos</button>
+<button class="danger" onclick="deleteAll()">Apagar todos os jogos</button>
 <div id="saved"></div>
 </section>
-<section id="historico39"><h2>Conferência histórica · v5.2</h2><p>A base inicial está incluída. Para atualizar, importe um CSV com Concurso, Data e seis colunas Bola1 a Bola6 (ou Dezena1 a Dezena6), ou uma coluna Dezenas com os seis números. A conferência abrange os jogos salvos, inclusive o fechamento de 40.</p><input type="file" id="csv39" accept=".csv,.txt" style="max-width:100%"><p id="status39" role="status">Carregando base histórica...</p><button id="run39" class="active" disabled>Comparar todos os jogos</button><button id="export39" disabled>Exportar relatório TXT</button><div id="out39"></div><p>Resultados históricos não alteram a probabilidade do próximo sorteio.</p></section>
+<section id="historico39"><h2>Conferência histórica · v5.2.1</h2><p>A base inicial está incluída. Para atualizar, importe um CSV com Concurso, Data e seis colunas Bola1 a Bola6 (ou Dezena1 a Dezena6), ou uma coluna Dezenas com os seis números. A conferência abrange os jogos salvos, inclusive o fechamento de 40.</p><input type="file" id="csv39" accept=".csv,.txt" style="max-width:100%"><p id="status39" role="status">Carregando base histórica...</p><button id="run39" class="active" disabled>Comparar todos os jogos</button><button id="export39" disabled>Exportar relatório TXT</button><div id="out39"></div><p>Resultados históricos não alteram a probabilidade do próximo sorteio.</p></section>
 </div></main>
 
 <script>
@@ -1168,16 +1168,24 @@ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 function deleteAll(){
-if(!confirm('Apagar todos os jogos salvos, inclusive os importados, coberturas e o fechamento de 40 jogos?'))return;
-if(!batch40.clear())return;
-if(!saveCoverage42([])){alert('Não foi possível limpar a cobertura.');return;}
-if(!saveImported50([])){alert('Não foi possível limpar os jogos importados.');return;}
-games={6:[],7:[],8:[]};
-persist();
-fillSelect();
-loadGame();
-render();
-document.getElementById('baseMessage').textContent='';
+ const keys=['megacheckpro-v2','megacheck-40-escolhidas-v35','megacheck-coverage-v42','megacheck-imported-v50'];
+ if(!confirm('Apagar todos os jogos deste Mega Check neste navegador?\n\nInclui jogos manuais, gerados, importados, coberturas, fechamentos, prévias e conferências. As configurações e a base de sorteios serão mantidas.\n\nNão é possível desfazer.'))return;
+ const previous=new Map();
+ try{
+  for(const k of keys)previous.set(k,localStorage.getItem(k));
+  for(const k of keys)localStorage.removeItem(k);
+  if(keys.some(k=>localStorage.getItem(k)!==null))throw Error();
+ }catch(err){
+  let restored=true;
+  for(const [k,v] of previous)try{if(v!==null&&localStorage.getItem(k)===null)localStorage.setItem(k,v)}catch{restored=false}
+  alert(restored?'O navegador impediu a limpeza. Os jogos foram mantidos.':'Falha ao limpar o armazenamento. Confira seus jogos antes de continuar.');
+  return;
+ }
+ for(const el of document.querySelectorAll('input,textarea,select')){
+  el.autocomplete='off';
+  if(el.type==='file'||el.tagName==='TEXTAREA'||el.type==='text')el.value='';
+ }
+ location.reload();
 }
 
 const F=new Set(),V=new Set(),seq=Array.from({length:60},(_,i)=>i+1);
@@ -1565,7 +1573,7 @@ $('coverage42save').onclick=()=>{if(!preview.length)return;const used=usedKeys()
 $('coverage42export').onclick=()=>{if(preview.length)download('MegaCheck-Cobertura.txt',preview.map((g,i)=>'Jogo '+(i+1)+': '+label(g)).join('\n'))};
 $('coverage42clear').onclick=()=>{if(confirm('Apagar somente as coberturas guardadas?')&&saveCoverage42([])){drawSaved();render()}};
 $('analisar42').onclick=()=>stats([6,7,8].flatMap(t=>tickets(t).map(x=>x.g)),$('allStats42'));
-function snapshot(){return{format:'MegaCheck Pro',version:'5.2',games:JSON.parse(JSON.stringify(games)),batch40:batch40.rows,coverage:coverage42,imported:imported50,price:+$('price').value,quotas:+$('quotas').value}}
+function snapshot(){return{format:'MegaCheck Pro',version:'5.2.1',games:JSON.parse(JSON.stringify(games)),batch40:batch40.rows,coverage:coverage42,imported:imported50,price:+$('price').value,quotas:+$('quotas').value}}
 $('backup42').onclick=()=>download('MegaCheck-backup.json',JSON.stringify(snapshot(),null,2),'application/json');
 function validGame(g,t){return Array.isArray(g)&&g.length===t&&new Set(g).size===t&&g.every(x=>Number.isInteger(x)&&x>=1&&x<=60)}
 function norm(g){if(!Array.isArray(g)||![6,7,8].includes(g.length)||!validGame(g,g.length))throw Error('Jogo inválido no backup.');return [...g].sort((a,b)=>a-b)}
@@ -1782,7 +1790,7 @@ $('pop43save').onclick=()=>{
 };
 $('pop43export').onclick=()=>{
  if(!preview.length)return;
- const s='MEGA CHECK PRO 5.2 - Combinações potencialmente menos populares\nNotas heurísticas, não frequências de apostas reais.\n'+$('pop43summary').textContent+'\n'+preview.map(({g,r,geoMatch},i)=>'Jogo '+(i+1)+': '+line(g,r)+(geoMode==='any'?'':' · geometria '+fmt(geoMatch*100)+'%')).join('\n');
+ const s='MEGA CHECK PRO 5.2.1 - Combinações potencialmente menos populares\nNotas heurísticas, não frequências de apostas reais.\n'+$('pop43summary').textContent+'\n'+preview.map(({g,r,geoMatch},i)=>'Jogo '+(i+1)+': '+line(g,r)+(geoMode==='any'?'':' · geometria '+fmt(geoMatch*100)+'%')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain;charset=utf-8'}));a.download='MegaCheck-Menos-Populares.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('pop43check').onclick=()=>{
@@ -1918,7 +1926,7 @@ $('freq45save').onclick=()=>{
 };
 $('freq45export').onclick=()=>{
  if(!preview.length)return;
- const text='MEGA CHECK PRO 5.2 · Frequência e atraso\n'+$('freq45base').textContent+'\n'+$('freq45summary').textContent+'\nNotas históricas, não previsões.\n\n'+preview.map((x,i)=>'Jogo '+pad2(i+1)+': '+describe(x)).join('\n');
+ const text='MEGA CHECK PRO 5.2.1 · Frequência e atraso\n'+$('freq45base').textContent+'\n'+$('freq45summary').textContent+'\nNotas históricas, não previsões.\n\n'+preview.map((x,i)=>'Jogo '+pad2(i+1)+': '+describe(x)).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='MegaCheck-Frequencia-Atraso.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 for(const id of ['freq45size','freq45mode'])$(id).onchange=()=>{applyPreset();reset('Configuração alterada. Gere novamente.')};
